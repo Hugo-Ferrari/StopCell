@@ -13,8 +13,6 @@ import { remocaoDeixaPagoMaiorQueTotal, subtotal } from './regras-item-os';
 export class ItemOsService {
   constructor(private readonly repository: ItemOsRepository) {}
 
-  // trava a O.S. antes de validar e gravar, igual o pagamento faz.
-  // assim status e total são lidos já depois de qualquer outra alteração
   async registrar(dto: ItemOsDto, cnpjEmpresa: string) {
     return this.repository.executarTransacao(async (tx) => {
       await this.repository.bloquearOs(tx, dto.numOs, cnpjEmpresa);
@@ -52,7 +50,6 @@ export class ItemOsService {
     await this.repository.executarTransacao(async (tx) => {
       await this.repository.bloquearOs(tx, referencia.numOs, cnpjEmpresa);
 
-      // relê com a trava: o item pode ter sido removido por outra requisição
       const item = await this.repository.buscarItem(
         tx,
         idItemOs,

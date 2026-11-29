@@ -10,15 +10,10 @@ type Transacao = Prisma.TransactionClient;
 export class ItemOsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  // tudo que mexe nos itens roda aqui dentro, com a O.S. travada (bloquearOs).
-  // sem isso, duas requisições juntas recalculam o total em cima de dados
-  // velhos e uma sobrescreve a outra
   executarTransacao<T>(operacao: (tx: Transacao) => Promise<T>): Promise<T> {
     return this.prisma.$transaction(async (tx) => operacao(tx));
   }
 
-  // mesma trava que o pagamento usa: quem chegar depois espera o primeiro
-  // terminar e já lê o total/pagamentos atualizados
   async bloquearOs(
     tx: Transacao,
     numOs: number,
@@ -45,7 +40,6 @@ export class ItemOsRepository {
     });
   }
 
-  // só pra descobrir de qual O.S. é o item antes de travar
   buscarNumOsDoItem(idItemOs: number, cnpjEmpresa: string) {
     return this.prisma.itensOs.findFirst({
       where: { idItemOs, ordemServico: { cnpjEmpresa } },
@@ -57,8 +51,6 @@ export class ItemOsRepository {
     return tx.itensOs.findFirst({ where: { idItemOs, numOs } });
   }
 
-  // cria o item e já atualiza o vl_total da OS na mesma transação,
-  // senão o valor da OS fica diferente da soma dos itens
   async registrar(tx: Transacao, dto: ItemOsDto) {
     const item = await tx.itensOs.create({
       data: {
