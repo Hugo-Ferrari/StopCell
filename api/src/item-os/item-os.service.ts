@@ -14,58 +14,82 @@ export class ItemOsService {
   constructor(private readonly repository: ItemOsRepository) {}
 
   async registrar(dto: ItemOsDto, cnpjEmpresa: string) {
-    const ordemServico = await this.repository.findOsByNumAndCompany(
-      dto.numOs,
-      cnpjEmpresa,
-    );
-    if (!ordemServico) {
-      throw new NotFoundException(
-        'Ordem de serviço não encontrada para esta empresa',
-      );
-    }
+    return this.repository.executarTransacao(async (tx) => {
+      await this.repository.bloquearOs(tx, dto.numOs, cnpjEmpresa);
 
-    if (estaEncerrada(ordemServico.status)) {
-      throw new BadRequestException(
-        'Essa ordem de serviço já foi encerrada e não pode receber itens',
+      const ordemServico = await this.repository.buscarOsParaItem(
+        tx,
+        dto.numOs,
+        cnpjEmpresa,
       );
-    }
+      if (!ordemServico) {
+        throw new NotFoundException(
+          'Ordem de serviço não encontrada para esta empresa',
+        );
+      }
 
-    return await this.repository.registrar(dto);
+      if (estaEncerrada(ordemServico.status)) {
+        throw new BadRequestException(
+          'Essa ordem de serviço já foi encerrada e não pode receber itens',
+        );
+      }
+
+      return this.repository.registrar(tx, dto);
+    });
   }
 
   async remover(idItemOs: number, cnpjEmpresa: string) {
-    const item = await this.repository.findItemDaEmpresa(idItemOs, cnpjEmpresa);
-
-    if (!item) {
+    const referencia = await this.repository.buscarNumOsDoItem(
+      idItemOs,
+      cnpjEmpresa,
+    );
+    if (!referencia) {
       throw new NotFoundException('Item não encontrado para esta empresa');
     }
 
-    const os = item.ordemServico;
+    await this.repository.executarTransacao(async (tx) => {
+      await this.repository.bloquearOs(tx, referencia.numOs, cnpjEmpresa);
 
-    if (estaEncerrada(os.status)) {
-      throw new BadRequestException(
-        'Não dá para remover itens de uma ordem de serviço encerrada',
+      const item = await this.repository.buscarItem(
+        tx,
+        idItemOs,
+        referencia.numOs,
       );
-    }
-
-    const totalPago = os.pagamentos.reduce(
-      (soma, pagamento) => soma.plus(pagamento.valorPago ?? 0),
-      new Prisma.Decimal(0),
-    );
-
-    if (
-      remocaoDeixaPagoMaiorQueTotal(
-        os.vlTotal,
-        subtotal(item.quantidade, item.valorUnitario),
-        totalPago,
-      )
-    ) {
-      throw new BadRequestException(
-        'O cliente já pagou mais do que ficaria o total sem esse item. Faça o estorno antes de remover.',
+      const os = await this.repository.buscarOsParaItem(
+        tx,
+        referencia.numOs,
+        cnpjEmpresa,
       );
-    }
 
-    await this.repository.remover(idItemOs, item.numOs);
+      if (!item || !os) {
+        throw new NotFoundException('Item não encontrado para esta empresa');
+      }
+
+      if (estaEncerrada(os.status)) {
+        throw new BadRequestException(
+          'Não dá para remover itens de uma ordem de serviço encerrada',
+        );
+      }
+
+      const totalPago = os.pagamentos.reduce(
+        (soma, pagamento) => soma.plus(pagamento.valorPago ?? 0),
+        new Prisma.Decimal(0),
+      );
+
+      if (
+        remocaoDeixaPagoMaiorQueTotal(
+          os.vlTotal,
+          subtotal(item.quantidade, item.valorUnitario),
+          totalPago,
+        )
+      ) {
+        throw new BadRequestException(
+          'O cliente já pagou mais do que ficaria o total sem esse item. Faça o estorno antes de remover.',
+        );
+      }
+
+      await this.repository.remover(tx, idItemOs, referencia.numOs);
+    });
   }
 
   async findByNumOs(numOs: number, cnpjEmpresa: string) {

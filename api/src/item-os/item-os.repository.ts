@@ -10,30 +10,65 @@ type Transacao = Prisma.TransactionClient;
 export class ItemOsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  // cria o item e já atualiza o vl_total da OS na mesma transação,
-  // senão o valor da OS fica diferente da soma dos itens
-  registrar(dto: ItemOsDto) {
-    return this.prisma.$transaction(async (tx) => {
-      const item = await tx.itensOs.create({
-        data: {
-          numOs: dto.numOs,
-          tipo: dto.tipo,
-          descricao: dto.descricao.trim(),
-          quantidade: dto.quantidade,
-          valorUnitario: dto.valorUnitario,
-        },
-      });
+  executarTransacao<T>(operacao: (tx: Transacao) => Promise<T>): Promise<T> {
+    return this.prisma.$transaction(async (tx) => operacao(tx));
+  }
 
-      await this.recalcularTotal(tx, dto.numOs);
-      return item;
+  async bloquearOs(
+    tx: Transacao,
+    numOs: number,
+    cnpjEmpresa: string,
+  ): Promise<void> {
+    await tx.$queryRaw`
+      SELECT num_os
+      FROM ordem_servico
+      WHERE num_os = ${numOs}
+        AND cnpj_empresa = ${cnpjEmpresa}
+      FOR UPDATE
+    `;
+  }
+
+  buscarOsParaItem(tx: Transacao, numOs: number, cnpjEmpresa: string) {
+    return tx.ordemServico.findFirst({
+      where: { numOs, cnpjEmpresa },
+      select: {
+        numOs: true,
+        status: true,
+        vlTotal: true,
+        pagamentos: { select: { valorPago: true } },
+      },
     });
   }
 
-  remover(idItemOs: number, numOs: number) {
-    return this.prisma.$transaction(async (tx) => {
-      await tx.itensOs.delete({ where: { idItemOs } });
-      await this.recalcularTotal(tx, numOs);
+  buscarNumOsDoItem(idItemOs: number, cnpjEmpresa: string) {
+    return this.prisma.itensOs.findFirst({
+      where: { idItemOs, ordemServico: { cnpjEmpresa } },
+      select: { numOs: true },
     });
+  }
+
+  buscarItem(tx: Transacao, idItemOs: number, numOs: number) {
+    return tx.itensOs.findFirst({ where: { idItemOs, numOs } });
+  }
+
+  async registrar(tx: Transacao, dto: ItemOsDto) {
+    const item = await tx.itensOs.create({
+      data: {
+        numOs: dto.numOs,
+        tipo: dto.tipo,
+        descricao: dto.descricao.trim(),
+        quantidade: dto.quantidade,
+        valorUnitario: dto.valorUnitario,
+      },
+    });
+
+    await this.recalcularTotal(tx, dto.numOs);
+    return item;
+  }
+
+  async remover(tx: Transacao, idItemOs: number, numOs: number) {
+    await tx.itensOs.delete({ where: { idItemOs } });
+    await this.recalcularTotal(tx, numOs);
   }
 
   private async recalcularTotal(tx: Transacao, numOs: number) {
@@ -50,28 +85,6 @@ export class ItemOsRepository {
     await tx.ordemServico.update({
       where: { numOs },
       data: { vlTotal: total },
-    });
-  }
-
-  findOsByNumAndCompany(numOs: number, cnpjEmpresa: string) {
-    return this.prisma.ordemServico.findFirst({
-      where: { numOs, cnpjEmpresa },
-    });
-  }
-
-  // traz junto o total e os pagamentos da O.S. pra validar a remoção
-  findItemDaEmpresa(idItemOs: number, cnpjEmpresa: string) {
-    return this.prisma.itensOs.findFirst({
-      where: { idItemOs, ordemServico: { cnpjEmpresa } },
-      include: {
-        ordemServico: {
-          select: {
-            status: true,
-            vlTotal: true,
-            pagamentos: { select: { valorPago: true } },
-          },
-        },
-      },
     });
   }
 
