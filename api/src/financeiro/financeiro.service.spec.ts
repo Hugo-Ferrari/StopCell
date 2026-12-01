@@ -2,6 +2,8 @@ import { BadRequestException } from '@nestjs/common';
 import { FinanceiroService } from './financeiro.service';
 import { FinanceiroRepository } from './financeiro.repository';
 
+const dia = (iso: string) => new Date(`${iso}T12:00:00-03:00`);
+
 const pagamento = (valorPago: number, dtSaida: Date | null, dtPagamento: Date) => ({
   numOs: 1,
   valorPago,
@@ -28,12 +30,12 @@ describe('FinanceiroService', () => {
   it('calcula o resumo com saldo = receitas - despesas', async () => {
     const service = criarService({
       listarPagamentosNoPeriodo: jest.fn().mockResolvedValue([
-        pagamento(300, new Date(2026, 10, 5), new Date(2026, 10, 5)),
-        pagamento(200.5, new Date(2026, 10, 6), new Date(2026, 10, 6)),
+        pagamento(300, dia('2026-11-05'), dia('2026-11-05')),
+        pagamento(200.5, dia('2026-11-06'), dia('2026-11-06')),
       ]),
       listarDespesasNoPeriodo: jest
         .fn()
-        .mockResolvedValue([despesa(100.25, new Date(2026, 10, 7))]),
+        .mockResolvedValue([despesa(100.25, dia('2026-11-07'))]),
     });
 
     const resumo = await service.resumo('123', periodo);
@@ -47,9 +49,9 @@ describe('FinanceiroService', () => {
   it('agrupa a receita pela data de fechamento da OS, não do pagamento', async () => {
     const service = criarService({
       listarPagamentosNoPeriodo: jest.fn().mockResolvedValue([
-        pagamento(100, new Date(2026, 10, 10), new Date(2026, 10, 2)),
-        pagamento(50, new Date(2026, 10, 10), new Date(2026, 10, 3)),
-        pagamento(70, null, new Date(2026, 10, 4)),
+        pagamento(100, dia('2026-11-10'), dia('2026-11-02')),
+        pagamento(50, dia('2026-11-10'), dia('2026-11-03')),
+        pagamento(70, null, dia('2026-11-04')),
       ]),
     });
 
@@ -66,9 +68,9 @@ describe('FinanceiroService', () => {
       listarDespesasNoPeriodo: jest
         .fn()
         .mockResolvedValue([
-          despesa(10, new Date(2026, 9, 31)),
-          despesa(20, new Date(2026, 10, 1)),
-          despesa(5, new Date(2026, 10, 20)),
+          despesa(10, dia('2026-10-31')),
+          despesa(20, dia('2026-11-01')),
+          despesa(5, dia('2026-11-20')),
         ]),
     });
 
@@ -111,5 +113,44 @@ describe('FinanceiroService', () => {
       service.resumo('123', { inicio: '2026-02-31', fim: '2026-03-01' }),
     ).rejects.toThrow(BadRequestException);
     await expect(service.resumo('', periodo)).rejects.toThrow(BadRequestException);
+  });
+
+  it('usa o dia da loja mesmo com o servidor em UTC', async () => {
+    const listarPagamentosNoPeriodo = jest.fn().mockResolvedValue([
+      pagamento(
+        80,
+        new Date('2026-11-28T01:30:00Z'),
+        new Date('2026-11-28T01:30:00Z'),
+      ),
+    ]);
+    const service = criarService({ listarPagamentosNoPeriodo });
+
+    const { itens } = await service.receitasPorPeriodo('123', {
+      inicio: '2026-11-27',
+      fim: '2026-11-27',
+    });
+
+    expect(listarPagamentosNoPeriodo).toHaveBeenCalledWith(
+      '123',
+      new Date('2026-11-27T03:00:00.000Z'),
+      new Date('2026-11-28T02:59:59.999Z'),
+    );
+    expect(itens).toEqual([{ periodo: '2026-11-27', total: 80 }]);
+  });
+
+  it('coloca a virada do mês no mês da loja', async () => {
+    const service = criarService({
+      listarDespesasNoPeriodo: jest
+        .fn()
+        .mockResolvedValue([despesa(15, new Date('2026-12-01T01:00:00Z'))]),
+    });
+
+    const { itens } = await service.despesasPorPeriodo('123', {
+      inicio: '2026-11-01',
+      fim: '2026-12-31',
+      agrupar: 'mes',
+    });
+
+    expect(itens).toEqual([{ periodo: '2026-11', total: 15 }]);
   });
 });
