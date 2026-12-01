@@ -14,27 +14,23 @@ import {
   FORMAS_PAGAMENTO,
   FinanceiroRepository,
 } from './financeiro.repository';
+import { dataNaLoja, isoDiaNaLoja, isoMesNaLoja } from './relogio-da-loja';
 
 function isoHoje(data = new Date()): string {
-  const y = data.getFullYear();
-  const m = String(data.getMonth() + 1).padStart(2, '0');
-  const d = String(data.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return isoDiaNaLoja(data);
 }
 
 function isoInicioDoMes(data = new Date()): string {
-  const y = data.getFullYear();
-  const m = String(data.getMonth() + 1).padStart(2, '0');
-  return `${y}-${m}-01`;
+  return `${isoMesNaLoja(data)}-01`;
 }
 
 function parseIso(iso: string): { y: number; m: number; d: number } {
   const [y, m, d] = iso.split('-').map(Number);
-  const data = new Date(y, m - 1, d);
+  const data = new Date(Date.UTC(y, m - 1, d));
   const valida =
-    data.getFullYear() === y &&
-    data.getMonth() === m - 1 &&
-    data.getDate() === d;
+    data.getUTCFullYear() === y &&
+    data.getUTCMonth() === m - 1 &&
+    data.getUTCDate() === d;
 
   if (!valida) {
     throw new BadRequestException(`Data inválida: ${iso}`);
@@ -45,17 +41,17 @@ function parseIso(iso: string): { y: number; m: number; d: number } {
 
 function inicioDoDia(iso: string): Date {
   const { y, m, d } = parseIso(iso);
-  return new Date(y, m - 1, d, 0, 0, 0, 0);
+  return dataNaLoja(y, m, d, 0, 0, 0, 0);
 }
 
 function fimDoDia(iso: string): Date {
   const { y, m, d } = parseIso(iso);
-  return new Date(y, m - 1, d, 23, 59, 59, 999);
+  return dataNaLoja(y, m, d, 23, 59, 59, 999);
 }
 
 function meioDoDia(iso: string): Date {
   const { y, m, d } = parseIso(iso);
-  return new Date(y, m - 1, d, 12, 0, 0, 0);
+  return dataNaLoja(y, m, d, 12, 0, 0, 0);
 }
 
 function dinheiro(valor: Prisma.Decimal | number | null | undefined): number {
@@ -64,11 +60,7 @@ function dinheiro(valor: Prisma.Decimal | number | null | undefined): number {
 }
 
 function chavePeriodo(data: Date, agrupar: 'dia' | 'mes'): string {
-  const y = data.getFullYear();
-  const m = String(data.getMonth() + 1).padStart(2, '0');
-  if (agrupar === 'mes') return `${y}-${m}`;
-  const d = String(data.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  return agrupar === 'mes' ? isoMesNaLoja(data) : isoDiaNaLoja(data);
 }
 
 @Injectable()
