@@ -6,6 +6,7 @@ import {
   PainelFinanceiroRepository,
   STATUS_EM_ANDAMENTO,
 } from './painel-financeiro.repository';
+import { dataNaLoja, isoMesNaLoja, partesNaLoja } from './relogio-da-loja';
 
 type OsFinalizada = Awaited<
   ReturnType<PainelFinanceiroRepository['listarOsFinalizadas']>
@@ -45,11 +46,7 @@ function arredondar(valor: number) {
 
 function partesIso(iso: string) {
   const [ano, mes, dia] = iso.split('-').map(Number);
-  return { ano, mes: mes - 1, dia };
-}
-
-function chaveMes(data: Date) {
-  return `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}`;
+  return { ano, mes, dia };
 }
 
 function valorDoItem(item: { quantidade: number | null; valorUnitario: Valor }) {
@@ -173,18 +170,22 @@ function faturamentoPorMes(
 ) {
   const meses = new Map<string, { mes: string; faturamento: number; despesas: number }>();
 
-  for (let d = new Date(inicio); d <= fim; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
-    meses.set(chaveMes(d), { mes: chaveMes(d), faturamento: 0, despesas: 0 });
+  const ultimoMes = isoMesNaLoja(fim);
+  const { ano, mes: primeiroMes } = partesNaLoja(inicio);
+  for (let i = 0; ; i++) {
+    const chave = isoMesNaLoja(dataNaLoja(ano, primeiroMes + i, 1, 12));
+    if (chave > ultimoMes) break;
+    meses.set(chave, { mes: chave, faturamento: 0, despesas: 0 });
   }
 
   for (const p of pagamentos) {
     const data = p.ordemServico.dtSaida ?? p.dtPagamento;
-    const mes = data && meses.get(chaveMes(data));
+    const mes = data && meses.get(isoMesNaLoja(data));
     if (mes) mes.faturamento += dinheiro(p.valorPago);
   }
 
   for (const despesa of despesas) {
-    const mes = despesa.dataDespesa && meses.get(chaveMes(despesa.dataDespesa));
+    const mes = despesa.dataDespesa && meses.get(isoMesNaLoja(despesa.dataDespesa));
     if (mes) mes.despesas += dinheiro(despesa.valor);
   }
 
@@ -203,16 +204,12 @@ export class PainelFinanceiroService {
   ) {}
 
   private periodo(query: PeriodoQueryDto) {
-    const hoje = new Date();
-    const i = query.inicio ? partesIso(query.inicio) : null;
-    const f = query.fim ? partesIso(query.fim) : null;
+    const hoje = partesNaLoja(new Date());
+    const i = query.inicio ? partesIso(query.inicio) : { ano: hoje.ano, mes: hoje.mes, dia: 1 };
+    const f = query.fim ? partesIso(query.fim) : hoje;
 
-    const inicio = i
-      ? new Date(i.ano, i.mes, i.dia)
-      : new Date(hoje.getFullYear(), hoje.getMonth(), 1);
-    const fim = f
-      ? new Date(f.ano, f.mes, f.dia, 23, 59, 59, 999)
-      : new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate(), 23, 59, 59, 999);
+    const inicio = dataNaLoja(i.ano, i.mes, i.dia);
+    const fim = dataNaLoja(f.ano, f.mes, f.dia, 23, 59, 59, 999);
 
     if (inicio > fim) {
       throw new BadRequestException('inicio não pode ser depois de fim');
@@ -232,7 +229,8 @@ export class PainelFinanceiroService {
     const inicioAnterior = new Date(fimAnterior.getTime() - (fim.getTime() - inicio.getTime()));
 
     // o gráfico de meses sempre mostra 12 meses terminando no mês do filtro
-    const inicioDozeMeses = new Date(fim.getFullYear(), fim.getMonth() - 11, 1);
+    const mesDoFim = partesNaLoja(fim);
+    const inicioDozeMeses = dataNaLoja(mesDoFim.ano, mesDoFim.mes - 11, 1);
 
     const [finalizadas, finalizadasAntes, entradas, emAndamento, pagamentosAno, despesasAno] =
       await Promise.all([
