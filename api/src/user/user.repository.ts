@@ -19,7 +19,9 @@ export class UsuarioRepository {
 
   // usado no login, por isso traz a senha
   findByEmail(emailUsuario: string) {
-    return this.prisma.usuario.findFirst({ where: { emailUsuario } });
+    return this.prisma.usuario.findFirst({
+      where: { emailUsuario: { equals: emailUsuario.trim(), mode: 'insensitive' } },
+    });
   }
 
   buscarPorId(idUsuario: number) {

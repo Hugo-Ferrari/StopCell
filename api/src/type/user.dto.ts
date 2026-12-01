@@ -1,4 +1,5 @@
 import { IsEmail, IsNotEmpty, IsString, MinLength, MaxLength } from 'class-validator';
+import { NormalizarEmail } from '@/type/normalizar-email';
 
 export class UsuarioCadastroDto {
 
@@ -12,6 +13,7 @@ export class UsuarioCadastroDto {
   @MaxLength(50)
   login: string = "";
 
+  @NormalizarEmail()
   @IsEmail()
   @MaxLength(100)
   emailUsuario: string = "";
