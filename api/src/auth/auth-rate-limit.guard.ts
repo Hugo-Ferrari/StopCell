@@ -28,6 +28,14 @@ const ROUTE_RATE_LIMITS: Record<string, RateLimitConfig> = {
   redefinirSenha: { maxAttempts: 5, windowMs: 60_000 },
 };
 
+const EMAIL_RATE_LIMITS: Record<string, RateLimitConfig> = {
+  login: { maxAttempts: 10, windowMs: 15 * 60_000 },
+  esqueciSenha: { maxAttempts: 5, windowMs: 15 * 60_000 },
+  redefinirSenha: { maxAttempts: 5, windowMs: 15 * 60_000 },
+};
+
+const EMAIL_FIELDS = ['emailUsuario', 'email'];
+
 const MAX_STORE_SIZE = 10_000;
 
 @Injectable()
@@ -40,21 +48,33 @@ export class AuthRateLimitGuard implements CanActivate {
     const response = http.getResponse();
 
     const handlerName = context.getHandler().name;
-    const config = ROUTE_RATE_LIMITS[handlerName] ?? DEFAULT_RATE_LIMIT;
-    const clientIp = this.extractClientIp(request);
-    const key = `${handlerName}:${clientIp}`;
-
     const now = Date.now();
     this.cleanupExpiredIfNeeded(now);
 
-    const existing = this.store.get(key);
-    if (!existing || existing.resetAt <= now) {
-      this.store.set(key, { count: 1, resetAt: now + config.windowMs });
-      return true;
+    const limits: { key: string; config: RateLimitConfig }[] = [
+      {
+        key: `${handlerName}:ip:${this.extractClientIp(request)}`,
+        config: ROUTE_RATE_LIMITS[handlerName] ?? DEFAULT_RATE_LIMIT,
+      },
+    ];
+
+    const email = this.extractEmail(request);
+    const emailConfig = EMAIL_RATE_LIMITS[handlerName];
+    if (email && emailConfig) {
+      limits.push({ key: `${handlerName}:email:${email}`, config: emailConfig });
     }
 
-    if (existing.count >= config.maxAttempts) {
-      const retryAfterSeconds = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
+    const blockedUntil = limits
+      .map(({ key, config }) => {
+        const entry = this.store.get(key);
+        return entry && entry.resetAt > now && entry.count >= config.maxAttempts
+          ? entry.resetAt
+          : 0;
+      })
+      .reduce((max, resetAt) => Math.max(max, resetAt), 0);
+
+    if (blockedUntil > 0) {
+      const retryAfterSeconds = Math.max(1, Math.ceil((blockedUntil - now) / 1000));
       response?.setHeader?.('Retry-After', String(retryAfterSeconds));
 
       throw new HttpException(
@@ -66,19 +86,33 @@ export class AuthRateLimitGuard implements CanActivate {
       );
     }
 
-    existing.count += 1;
+    for (const { key, config } of limits) {
+      const entry = this.store.get(key);
+      if (!entry || entry.resetAt <= now) {
+        this.store.set(key, { count: 1, resetAt: now + config.windowMs });
+      } else {
+        entry.count += 1;
+      }
+    }
+
     return true;
   }
 
   private extractClientIp(request: any): string {
-    const forwarded = request?.headers?.['x-forwarded-for'];
-    if (typeof forwarded === 'string' && forwarded.trim().length > 0) {
-      return forwarded.split(',')[0].trim();
-    }
-    if (Array.isArray(forwarded) && forwarded.length > 0) {
-      return String(forwarded[0]).trim();
-    }
     return request?.ip || request?.socket?.remoteAddress || 'unknown';
+  }
+
+  private extractEmail(request: any): string | null {
+    const body = request?.body;
+    if (!body || typeof body !== 'object') return null;
+
+    for (const field of EMAIL_FIELDS) {
+      const value = body[field];
+      if (typeof value === 'string' && value.trim().length > 0) {
+        return value.trim().toLowerCase();
+      }
+    }
+    return null;
   }
 
   private cleanupExpiredIfNeeded(now: number): void {
