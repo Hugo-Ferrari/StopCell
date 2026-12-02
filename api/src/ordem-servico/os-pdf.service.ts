@@ -20,7 +20,12 @@ export class OsPdfService implements OnModuleDestroy {
   private obterNavegador() {
     if (!this.navegador) {
       this.navegador = puppeteer
-        .launch()
+        .launch({
+          args:
+            process.platform === 'linux'
+              ? ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+              : [],
+        })
         .then((navegador) => {
           // se o Chrome cair, a próxima impressão abre outro
           navegador.on('disconnected', () => (this.navegador = undefined));

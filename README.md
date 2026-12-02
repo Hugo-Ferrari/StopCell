@@ -15,9 +15,11 @@ Cada loja (empresa) só enxerga os próprios dados. O dono da loja cadastra os f
 - [Banco de dados e migrations](#banco-de-dados-e-migrations)
 - [Usuários e permissões](#usuários-e-permissões)
 - [Ordem de serviço](#ordem-de-serviço)
+- [E-mails enviados](#e-mails-enviados)
 - [Rotas da API](#rotas-da-api)
 - [Telas do sistema](#telas-do-sistema)
 - [Scripts](#scripts)
+- [Deploy](#deploy)
 
 ## O que o StopCell resolve
 
@@ -48,10 +50,10 @@ Muitas assistências técnicas controlam o atendimento em papel, planilha ou Wha
 
 | Parte | Tecnologias |
 |---|---|
-| API (`api/`) | Node.js, NestJS 11, TypeScript, Prisma 7 (adapter `pg`), PostgreSQL, JWT, bcrypt, Nodemailer, Puppeteer (PDF), Swagger, Jest |
+| API (`api/`) | Node.js, NestJS 11, TypeScript, Prisma 7 (adapter `pg`), PostgreSQL, JWT, bcrypt, Puppeteer (PDF), Swagger, Jest |
 | Web (`web/`) | React 19, Vite 8, TypeScript, Tailwind CSS 4, React Router, Axios, Recharts |
 | Banco | PostgreSQL (em produção, Neon) |
-| E-mail | SMTP do Gmail (senha de app) |
+| E-mail | API HTTP do Brevo (plano grátis) |
 
 ## Estrutura do repositório
 
@@ -136,11 +138,10 @@ Abra `http://localhost:5173/cadastro` e cadastre uma loja. O usuário criado é 
 | `PORT` | Não | Porta da API. Padrão `3000` |
 | `CORS_ORIGIN` | Não | Endereços do site que podem chamar a API, separados por vírgula. Padrão `http://localhost:5173` |
 | `NODE_ENV` | Não | Em `production` o Swagger é desligado |
-| `MAIL_HOST` | Para e-mail | Servidor SMTP. Ex.: `smtp.gmail.com` |
-| `MAIL_PORT` | Para e-mail | `587` (STARTTLS) ou `465` (SSL) |
-| `MAIL_USER` | Para e-mail | Conta que envia os e-mails |
-| `MAIL_PASS` | Para e-mail | Senha de app do Gmail (16 letras). O passo a passo está no `.env.example` da raiz |
-| `MAIL_FROM` | Não | Remetente exibido. Ex.: `"StopCell <conta@gmail.com>"` |
+| `BREVO_API_KEY` | Para e-mail | Chave da API do Brevo. O passo a passo está no `.env.example` da raiz |
+| `MAIL_FROM_EMAIL` | Para e-mail | Remetente, precisa estar verificado no Brevo |
+| `MAIL_FROM_NAME` | Não | Nome exibido no remetente. Padrão `StopCell` |
+| `KEEP_ALIVE` | Não | No Render a API se chama em `/health` a cada 10 min pra não dormir. `false` desliga |
 
 Sem as variáveis de e-mail a API funciona, mas a recuperação de senha e os avisos de status da O.S. não são enviados.
 
@@ -209,6 +210,18 @@ Status possíveis e para onde cada um pode ir:
 As regras ficam em `api/src/ordem-servico/status-os.ts`. Depois de cada mudança, a API tenta mandar um e-mail para o cliente. Se o envio falhar, a mudança de status não é desfeita, e o resultado fica em `log_notificacao`.
 
 O PDF da O.S. é gerado com Puppeteer (Chrome sem tela). O Chrome é baixado no `npm install` da API.
+
+## E-mails enviados
+
+Os e-mails saem pela API do Brevo. As imagens abaixo usam dados de exemplo.
+
+**Aviso de status da O.S.** (exemplo: orçamento pronto para aprovação). Vai a cada mudança de status, com o nome da loja como remetente.
+
+<img src="docs/emails/status-os.png" alt="E-mail de aviso de status da O.S. com o orçamento" width="480">
+
+**Código de recuperação de senha.**
+
+<img src="docs/emails/recuperacao-senha.png" alt="E-mail com o código de recuperação de senha" width="420">
 
 ## Rotas da API
 
@@ -286,3 +299,9 @@ Detalhes de cada rota (corpo, respostas) estão no Swagger.
 | `npm run build` | Checa os tipos e gera o build em `dist/` |
 | `npm run preview` | Serve o build localmente |
 | `npm run lint` | ESLint |
+
+## Deploy
+
+- **API no Render (plano free):** configurada pelo `render.yaml` da raiz (Blueprint). Build com `prisma generate`, migrations aplicadas no start (`prisma migrate deploy`), health check em `/health` e Chrome do Puppeteer salvo dentro do projeto (`PUPPETEER_CACHE_DIR`). No painel, preencha `DATABASE_URL`, `CORS_ORIGIN`, `BREVO_API_KEY` e `MAIL_FROM_EMAIL`.
+- **Web na Vercel:** Root Directory `web`, preset Vite e variável `VITE_API_URL` com o endereço da API. O `web/vercel.json` manda todas as rotas pro `index.html`, pra o F5 em páginas internas não dar 404.
+- Depois de publicar o front, coloque o endereço dele no `CORS_ORIGIN` da API.
