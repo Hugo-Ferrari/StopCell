@@ -1,49 +1,61 @@
 import { Injectable, Logger } from '@nestjs/common';
-import * as nodemailer from 'nodemailer';
+
+const BREVO_URL = 'https://api.brevo.com/v3/smtp/email';
+const TIMEOUT_MS = 10_000;
+
+type Mensagem = {
+  para: string;
+  assunto: string;
+  html: string;
+  texto: string;
+  nomeRemetente?: string;
+};
 
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
 
-  private readonly transporter = nodemailer.createTransport({
-    host: process.env.MAIL_HOST,
-    port: Number(process.env.MAIL_PORT ?? 587),
-    secure: Number(process.env.MAIL_PORT) === 465,
-    auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS },
-  });
-
-    estaConfigurado() {
-    return Boolean(process.env.MAIL_USER && process.env.MAIL_PASS);
+  estaConfigurado() {
+    return Boolean(process.env.BREVO_API_KEY && process.env.MAIL_FROM_EMAIL);
   }
 
-  // envio genérico, usado pelos avisos de status da O.S.
-  async enviar(mensagem: { para: string; assunto: string; html: string; texto: string; nomeRemetente?: string }) {
-    // com o nome da loja no remetente o cliente reconhece de quem é o e-mail.
-    // o endereço continua sendo o MAIL_USER, que é o que o Gmail aceita
-    const remetente = mensagem.nomeRemetente
-      ? { name: mensagem.nomeRemetente, address: process.env.MAIL_USER! }
-      : (process.env.MAIL_FROM ?? process.env.MAIL_USER);
-
-    await this.transporter.sendMail({
-      from: remetente,
-      to: mensagem.para,
-      subject: mensagem.assunto,
-      text: mensagem.texto,
-      html: mensagem.html,
+  async enviar(mensagem: Mensagem) {
+    const resposta = await fetch(BREVO_URL, {
+      method: 'POST',
+      headers: {
+        'api-key': process.env.BREVO_API_KEY!,
+        'content-type': 'application/json',
+        accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: {
+          name: mensagem.nomeRemetente ?? process.env.MAIL_FROM_NAME ?? 'StopCell',
+          email: process.env.MAIL_FROM_EMAIL,
+        },
+        to: [{ email: mensagem.para }],
+        subject: mensagem.assunto,
+        htmlContent: mensagem.html,
+        textContent: mensagem.texto,
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
+
+    if (!resposta.ok) {
+      const detalhe = await resposta.text().catch(() => '');
+      throw new Error(`Brevo respondeu ${resposta.status}: ${detalhe}`);
+    }
   }
 
   async enviarCodigoRecuperacao(destinatario: string, codigo: string, validadeMin: number) {
-    if (!process.env.MAIL_USER || !process.env.MAIL_PASS) {
-      this.logger.warn('MAIL_USER/MAIL_PASS não configurados: e-mail não enviado.');
+    if (!this.estaConfigurado()) {
+      this.logger.warn('BREVO_API_KEY/MAIL_FROM_EMAIL não configurados: e-mail não enviado.');
       return;
     }
 
-    await this.transporter.sendMail({
-      from: process.env.MAIL_FROM ?? process.env.MAIL_USER,
-      to: destinatario,
-      subject: 'StopCell - Código para redefinir sua senha',
-      text: `Seu código de recuperação é ${codigo}. Ele expira em ${validadeMin} minutos. Se você não pediu, ignore este e-mail.`,
+    await this.enviar({
+      para: destinatario,
+      assunto: 'StopCell - Código para redefinir sua senha',
+      texto: `Seu código de recuperação é ${codigo}. Ele expira em ${validadeMin} minutos. Se você não pediu, ignore este e-mail.`,
       html: `
         <div style="font-family:Arial,sans-serif;max-width:420px;margin:auto;padding:24px;background:#141414;color:#fff;border-radius:16px">
           <h2 style="color:#F25C38;margin-top:0">StopCell</h2>
