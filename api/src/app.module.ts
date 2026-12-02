@@ -3,6 +3,7 @@ import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { KeepAliveService } from './keep-alive/keep-alive.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter';
 import { JwtAuthGuard } from './auth/jwt.guards';
@@ -50,6 +51,7 @@ import { FinanceiroModule } from './financeiro/financeiro.module';
   controllers: [AppController],
   providers: [
     AppService,
+    KeepAliveService,
     { provide: APP_FILTER, useClass: PrismaExceptionFilter },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: PermissoesGuard },
