@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { FileText, Smartphone, Users, type LucideIcon } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 
-import { cn } from "@/lib/utils";
-
+import CabecalhoPagina from "@/components/common/CabecalhoPagina";
+import CardIndicador from "@/components/common/CardIndicador";
+import { Skeleton } from "@/components/ui/skeleton";
 import BoxOs from "@/components/history/BoxOs";
 import CustomerBox from "@/components/history/CustomerBox";
 import DeviceBox from "@/components/history/DeviceBox";
@@ -11,10 +12,9 @@ import EmptyHistory from "@/components/history/EmptyHistory";
 import FilterHistory from "@/components/history/FilterHistory";
 import { filtrarOrdens } from "@/utils/filterHistory";
 import { agruparPorAparelho, agruparPorCliente } from "@/utils/groupHistory";
+import { atraso } from "@/utils/animacao";
 import { listarOs } from "@/services/serviceOrderService";
 import type { OrdemServicoResumo } from "@/types/ordemServico";
-
-
 
 type Aba = "os" | "clientes" | "aparelhos";
 
@@ -45,10 +45,10 @@ export default function History() {
   const clientes = useMemo(() => agruparPorCliente(ordensFiltradas), [ordensFiltradas]);
   const aparelhos = useMemo(() => agruparPorAparelho(ordensFiltradas), [ordensFiltradas]);
 
-  const abas: { id: Aba; label: string; total: number }[] = [
-    { id: "os", label: "O.S.", total: ordensFiltradas.length },
-    { id: "clientes", label: "Clientes", total: clientes.length },
-    { id: "aparelhos", label: "Aparelhos", total: aparelhos.length },
+  const abas: { id: Aba; label: string; detalhe: string; icone: LucideIcon; total: number }[] = [
+    { id: "os", label: "Ordens de serviço", detalhe: "registradas na loja", icone: FileText, total: ordensFiltradas.length },
+    { id: "clientes", label: "Clientes", detalhe: "que já foram atendidos", icone: Users, total: clientes.length },
+    { id: "aparelhos", label: "Aparelhos", detalhe: "que passaram pela bancada", icone: Smartphone, total: aparelhos.length },
   ];
 
   const temFiltro = busca.trim() !== "" || !!date?.from;
@@ -57,9 +57,10 @@ export default function History() {
   function renderConteudo() {
     if (carregando) {
       return (
-        <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" />
-          <span className="text-sm">Carregando histórico...</span>
+        <div className="flex flex-col gap-3">
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} className="h-[84px] rounded-2xl" />
+          ))}
         </div>
       );
     }
@@ -93,47 +94,32 @@ export default function History() {
   }
 
   return (
-    <div className="flex flex-col w-full gap-6">
-      <p className="text-sm text-muted-foreground">
-        Consulte as ordens de serviço, clientes e aparelhos atendidos
-      </p>
+    <div className="flex w-full flex-col gap-4">
+      <CabecalhoPagina descricao="Consulte as ordens de serviço, clientes e aparelhos atendidos · escolha um card para trocar a lista" />
 
-      {/* Busca e filtro por período */}
-      <FilterHistory busca={busca} onBuscaChange={setBusca} date={date} onDateChange={setDate} />
+      <div className="surgir">
+        <FilterHistory busca={busca} onBuscaChange={setBusca} date={date} onDateChange={setDate} />
+      </div>
 
-      {/* Abas */}
-      <div className="flex w-full gap-1 rounded-2xl border border-border bg-card p-1">
-        {abas.map((aba) => (
-          <button
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {abas.map((aba, indice) => (
+          <CardIndicador
             key={aba.id}
-            type="button"
+            rotulo={aba.label}
+            detalhe={aba.detalhe}
+            icone={aba.icone}
+            corIcone={abaAtiva === aba.id ? "bg-primary text-primary-foreground" : "bg-primary/12 text-primary"}
+            valor={carregando || erro ? "—" : aba.total}
+            ativo={abaAtiva === aba.id}
             onClick={() => setAbaAtiva(aba.id)}
-            className={cn(
-              "flex h-10 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-medium transition-colors",
-              abaAtiva === aba.id
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {aba.label}
-            {!carregando && !erro && (
-              <span
-                className={cn(
-                  "min-w-6 rounded-full px-1.5 py-0.5 text-[10px] font-bold sm:text-xs",
-                  abaAtiva === aba.id
-                    ? "bg-primary-foreground/20 text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
-                )}
-              >
-                {aba.total}
-              </span>
-            )}
-          </button>
+            style={atraso(indice)}
+          />
         ))}
       </div>
 
-      {/* Lista */}
-      <div className="flex flex-col gap-4">{renderConteudo()}</div>
+      <div key={abaAtiva} className="flex flex-col gap-4">
+        {renderConteudo()}
+      </div>
     </div>
   );
 }
