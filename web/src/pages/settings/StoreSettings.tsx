@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Loader2, RotateCw } from "lucide-react";
+import { RotateCw } from "lucide-react";
 import StoreCard from "@/components/settings/StoreCard";
 import StoreForm from "@/components/settings/StoreForm";
 import Alert from "@/components/common/Alert";
 import TelaSemDados from "@/components/common/TelaSemDados";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { mensagemDeErro } from "@/utils/apiError";
 import {
   buscarPerfilEmpresa,
@@ -58,8 +59,9 @@ export default function StoreSettings() {
 
   if (carregandoInicial) {
     return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="mx-auto flex max-w-5xl flex-col gap-4">
+        <Skeleton className="h-[88px] rounded-2xl" />
+        <Skeleton className="h-[220px] rounded-2xl" />
       </div>
     );
   }
@@ -82,7 +84,7 @@ export default function StoreSettings() {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-5xl mx-auto pb-10">
+    <div className="surgir mx-auto flex max-w-5xl flex-col gap-4 pb-10">
       {editando ? (
         <StoreForm
           initialData={store}
