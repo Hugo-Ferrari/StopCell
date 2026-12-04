@@ -232,3 +232,61 @@
         color: var(--muted-foreground);
     }
 }
+@keyframes surgir {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@utility surgir {
+    animation: surgir 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--atraso, 0ms);
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@utility elevar {
+    transition-property: transform, box-shadow, border-color, background-color;
+    transition-duration: 200ms;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px -12px color-mix(in oklab, var(--foreground) 25%, transparent);
+    }
+
+    &:active {
+        transform: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &:hover {
+            transform: none;
+        }
+    }
+}
+
+@keyframes crescer {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+@utility surgir-barra {
+    transform-origin: left;
+    animation: crescer 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--atraso, 0ms);
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
