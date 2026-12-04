@@ -20,6 +20,7 @@ import { removerItemOs } from "@/services/itemOsService";
 import { mensagemDeErro } from "@/utils/apiError";
 import { calcularOrcamento } from "@/utils/orcamento";
 import { estaEncerrada } from "@/utils/statusOs";
+import { atraso } from "@/utils/animacao";
 import { cn } from "@/lib/utils";
 import { useAvisos } from "@/hooks/useAvisos";
 import { useUsuario } from "@/hooks/useUsuario";
@@ -93,8 +94,8 @@ function DetalhesOrdemServico() {
   const podeEditar = pode(PERMISSOES.ORDENS_EDITAR);
 
   return (
-    <div className="flex flex-col gap-6 animate-in fade-in-0">
-      <div className="flex items-center justify-end gap-4">
+    <div className="flex flex-col gap-4">
+      <div className="surgir flex items-center justify-end gap-4">
         <PrintOsButton numOs={ordem.numOs} />
       </div>
 
@@ -117,7 +118,7 @@ function DetalhesOrdemServico() {
       <OsResumoCard ordem={ordem} />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <Tabs value={aba} onValueChange={(valor) => setAba(valor as Aba)}>
+        <Tabs value={aba} onValueChange={(valor) => setAba(valor as Aba)} className="surgir" style={atraso(1)}>
           <TabsList className="overflow-x-auto">
             <TabsTrigger value="diagnostico">
               <Stethoscope /> Diagnóstico
@@ -171,7 +172,7 @@ function DetalhesOrdemServico() {
         </Tabs>
 
         {/* no desktop o orçamento fica parado do lado enquanto o técnico troca de aba */}
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-28">
+        <aside className="surgir flex flex-col gap-4 lg:sticky lg:top-28" style={atraso(2)}>
           <OrcamentoResumo
             totalPecas={orcamento.totalPecas}
             totalMaoDeObra={orcamento.totalMaoDeObra}

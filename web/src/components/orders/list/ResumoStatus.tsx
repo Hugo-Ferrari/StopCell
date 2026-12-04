@@ -1,5 +1,9 @@
-import { cn } from "@/lib/utils";
-import { OPCOES_FILTRO, type FiltroOs } from "@/utils/filtroOs";
+import { CheckCircle2, Package, Stethoscope, Wrench, type LucideIcon } from "lucide-react";
+import CardIndicador from "@/components/common/CardIndicador";
+import { atraso } from "@/utils/animacao";
+import { STATUS_OS } from "@/utils/statusOs";
+import type { FiltroOs } from "@/utils/filtroOs";
+import type { StatusOs } from "@/types/ordemServico";
 
 interface ResumoStatusProps {
   contagem: Record<FiltroOs, number>;
@@ -8,34 +12,35 @@ interface ResumoStatusProps {
 }
 
 // os quatro que a loja mais acompanha no dia a dia. o resto fica no filtro
-const STATUS_DOS_CARDS: FiltroOs[] = ["DIAGNOSTICO", "AGUARDANDO_PECA", "EM_REPARO", "FINALIZADO"];
-const CARDS = OPCOES_FILTRO.filter((opcao) => STATUS_DOS_CARDS.includes(opcao.valor));
+const CARDS: { status: StatusOs; icone: LucideIcon; detalhe: string }[] = [
+  { status: "DIAGNOSTICO", icone: Stethoscope, detalhe: "esperando avaliação" },
+  { status: "AGUARDANDO_PECA", icone: Package, detalhe: "paradas pela peça" },
+  { status: "EM_REPARO", icone: Wrench, detalhe: "na bancada agora" },
+  { status: "FINALIZADO", icone: CheckCircle2, detalhe: "prontas e entregues" },
+];
 
 function ResumoStatus({ contagem, aplicados, onSelecionar }: ResumoStatusProps) {
   return (
-    <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-      {CARDS.map((card) => {
-        const ativo = aplicados.length === 1 && aplicados[0] === card.valor;
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {CARDS.map((card, indice) => {
+        const estilo = STATUS_OS[card.status];
+        const ativo = aplicados.length === 1 && aplicados[0] === card.status;
 
         return (
-          <button
-            key={card.valor}
-            type="button"
-            onClick={() => onSelecionar(card.valor)}
-            aria-pressed={ativo}
-            className={cn(
-              "flex min-h-[90px] flex-col justify-between rounded-2xl border bg-card p-4 text-left transition-colors md:min-h-[110px] md:p-5",
-              ativo ? "border-primary" : "border-border hover:border-primary/40",
-            )}
-          >
-            <span className="flex items-center gap-2 text-[10px] font-bold tracking-wider text-muted-foreground uppercase md:text-[11px]">
-              <span className={cn("size-1.5 rounded-full md:size-2", card.cor)} />
-              {card.rotulo}
-            </span>
-            <span className="mt-2 text-2xl font-bold text-foreground tabular-nums md:text-3xl">
-              {contagem[card.valor] ?? 0}
-            </span>
-          </button>
+          <CardIndicador
+            key={card.status}
+            rotulo={estilo.label}
+            detalhe={card.detalhe}
+            valor={contagem[card.status] ?? 0}
+            icone={card.icone}
+            corIcone={`${estilo.bg} ${estilo.text}`}
+            ativo={ativo}
+            onClick={() => onSelecionar(card.status)}
+            rodape={
+              <span className="text-xs text-muted-foreground">{ativo ? "clique para ver todas" : "clique para filtrar"}</span>
+            }
+            style={atraso(indice)}
+          />
         );
       })}
     </div>

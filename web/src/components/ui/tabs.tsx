@@ -41,7 +41,7 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
-      className={cn("outline-none animate-in fade-in-0", className)}
+      className={cn("outline-none surgir", className)}
       {...props}
     />
   )

@@ -32,7 +32,7 @@ function OsResumoCard({ ordem }: OsResumoCardProps) {
   ];
 
   return (
-    <Card className="flex-row items-start gap-4 px-5 sm:gap-5 sm:px-6">
+    <Card className="surgir flex-row items-start gap-4 px-5 sm:gap-5 sm:px-6">
       <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border-2 border-primary text-primary sm:size-16">
         <Smartphone className="size-6 sm:size-7" />
       </div>

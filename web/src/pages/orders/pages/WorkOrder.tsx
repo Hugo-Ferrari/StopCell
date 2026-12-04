@@ -4,6 +4,8 @@ import { Plus } from "lucide-react";
 
 import BoxOs from "@/components/history/BoxOs";
 import Alert from "@/components/common/Alert";
+import CabecalhoPagina from "@/components/common/CabecalhoPagina";
+import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import BuscaOs from "@/components/orders/list/BuscaOs";
 import FiltroStatusDialog from "@/components/orders/list/FiltroStatusDialog";
@@ -13,6 +15,8 @@ import { useListaOrdens } from "@/hooks/useListaOrdens";
 import { useUsuario } from "@/hooks/useUsuario";
 import { contarPorFiltro, filtrarOrdens, OPCOES_FILTRO, type FiltroOs } from "@/utils/filtroOs";
 import { PERMISSOES } from "@/utils/permissoes";
+import { estaEncerrada } from "@/utils/statusOs";
+import { cn } from "@/lib/utils";
 
 const VALIDOS = new Set<string>(OPCOES_FILTRO.map((opcao) => opcao.valor));
 
@@ -26,6 +30,7 @@ function lerFiltros(texto: string | null): FiltroOs[] {
 function OrdemServico() {
   const { ordens, carregando, erro } = useListaOrdens();
   const { pode } = useUsuario();
+  const emAndamento = useMemo(() => ordens.filter((ordem) => !estaEncerrada(ordem.status)).length, [ordens]);
 
   // filtro e busca ficam na URL: abrir uma O.S. e voltar mantém a lista como estava,
   // e o financeiro consegue mandar pra cá já filtrado
@@ -62,19 +67,25 @@ function OrdemServico() {
   }
 
   return (
-    <div className="flex w-full flex-col gap-6 text-foreground">
-      {pode(PERMISSOES.ORDENS_EDITAR) && (
-        <header className="flex justify-end">
+    <div className="flex w-full flex-col gap-4 text-foreground">
+      <CabecalhoPagina
+        descricao={
+          carregando
+            ? "Carregando as ordens da loja..."
+            : `${emAndamento} em andamento · ${ordens.length} no total · clique num card para filtrar`
+        }
+      >
+        {pode(PERMISSOES.ORDENS_EDITAR) && (
           <Link
             to="/nova-ordem-servico"
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:w-auto"
+            className={cn(buttonVariants(), "h-10 rounded-xl px-5 transition-transform hover:-translate-y-0.5")}
           >
-            <Plus size={18} strokeWidth={2.5} /> Nova O.S.
+            <Plus strokeWidth={2.5} /> Nova O.S.
           </Link>
-        </header>
-      )}
+        )}
+      </CabecalhoPagina>
 
-      <div className="flex flex-col gap-3">
+      <div className="surgir flex flex-col gap-3">
         <div className="flex gap-2 md:gap-4">
           <BuscaOs valor={busca} onChange={setBusca} />
           <FiltroStatusDialog aplicados={filtros} contagem={contagem} onAplicar={setFiltros} />
