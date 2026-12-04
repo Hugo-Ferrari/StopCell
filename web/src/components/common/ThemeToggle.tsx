@@ -7,7 +7,7 @@ const opcoes = [
   { valor: "escuro", Icone: Moon },
 ] satisfies { valor: Tema; Icone: typeof Sun }[];
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ compacto = false }: { compacto?: boolean }) {
   const { tema, definirTema } = useTema();
   const proximoTema = tema === "claro" ? "escuro" : "claro";
 
@@ -16,18 +16,21 @@ export default function ThemeToggle() {
       type="button"
       onClick={() => definirTema(proximoTema)}
       aria-label={`Mudar para o tema ${proximoTema}`}
-      className="group flex shrink-0 items-center gap-1 rounded-full border border-border bg-card p-1 shadow-lg"
+      title={`Mudar para o tema ${proximoTema}`}
+      className={`group flex shrink-0 items-center rounded-full border border-border bg-card ${
+        compacto ? "gap-0.5 p-0.5" : "gap-1 p-1 shadow-lg"
+      }`}
     >
       {opcoes.map(({ valor, Icone }) => (
         <span
           key={valor}
-          className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+          className={`flex items-center justify-center rounded-full transition-colors ${compacto ? "size-7" : "size-8"} ${
             tema === valor
               ? "bg-primary text-primary-foreground"
               : "text-muted-foreground group-hover:text-foreground"
           }`}
         >
-          <Icone className="h-4 w-4" />
+          <Icone className={compacto ? "size-3.5" : "size-4"} />
         </span>
       ))}
     </button>

@@ -2,7 +2,8 @@
   "name": "api",
   "version": "0.0.1",
   "description": "",
-  "author": "",
+  "author": "Hugo Ferrari",
+  "contributors": ["Hugo Ferrari", "Sofia Cueto", "Yasmim Alves Ferreira"],
   "private": true,
   "license": "UNLICENSED",
   "scripts": {

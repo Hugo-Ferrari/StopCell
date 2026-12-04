@@ -20,20 +20,21 @@ function MainLayout() {
   useEffect(() => {
     localStorage.setItem(CHAVE_MENU, recolhido ? "1" : "0");
   }, [recolhido]);
-
   return (
     // o provider fica aqui porque só as telas de dentro do sistema precisam do usuário logado
     <UsuarioProvider>
       <div className="min-h-screen bg-background ">
         <NavBar recolhido={recolhido} onAlternar={() => setRecolhido((r) => !r)} />
 
-        <div className={`transition-all duration-300 ${recolhido ? "lg:ml-20" : "lg:ml-64"}`}>
+        <div className={`transition-[margin] duration-300 ${recolhido ? "lg:ml-[72px]" : "lg:ml-64"}`}>
           <Header />
 
-          <main className="p-4 transition-all duration-300 lg:p-8">
+          <main className="p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] transition-all duration-300 lg:p-8">
             <div className="mx-auto w-full max-w-7xl">
               <ErrorBoundary key={location.pathname}>
-                <Outlet />
+                <div className="animate-in duration-300 ease-out fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none">
+                  <Outlet />
+                </div>
               </ErrorBoundary>
             </div>
           </main>

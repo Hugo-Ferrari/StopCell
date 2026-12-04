@@ -3,6 +3,7 @@ import {
   ConflictException,
   UnauthorizedException,
   BadRequestException,
+  ServiceUnavailableException,
   Logger,
 } from '@nestjs/common';
 import { randomInt } from 'crypto';
@@ -79,8 +80,6 @@ export class AuthService {
   async login(dto: LoginDto) {
     const usuario = await this.usuarioRepository.findByEmail(dto.emailUsuario);
 
-    // o "codigo" é o que o front usa pra decidir qual aviso mostrar
-    // (e se mostra o link pra criar conta ou pra recuperar a senha)
     if (!usuario) {
       throw new UnauthorizedException({
         codigo: 'EMAIL_NAO_CADASTRADO',
@@ -115,6 +114,13 @@ export class AuthService {
   }
 
   async esqueciSenha(email: string) {
+    if (!this.mail.estaConfigurado()) {
+      this.logger.error('Recuperação de senha pedida, mas o envio de e-mail não está configurado');
+      throw new ServiceUnavailableException(
+        'O envio de e-mails está indisponível no momento. Avise o administrador do sistema.',
+      );
+    }
+
     const usuario = await this.usuarioRepository.findByEmail(email);
     if (!usuario) return { message: MENSAGEM_ENVIO };
 

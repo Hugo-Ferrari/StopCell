@@ -14,7 +14,6 @@ import ThemeToggle from "@/components/common/ThemeToggle";
 import { login, salvarToken } from "../authService";
 import { obterToken, tokenVencido } from "@/api/token";
 
-// depois de quantas senhas erradas aparece o link de "Esqueceu a senha"
 const TENTATIVAS_ATE_SUGERIR_RECUPERACAO = 3;
 
 const AVISOS_SESSAO: Record<string, { mensagem: string; tipo: TipoToast }> = {
@@ -51,7 +50,6 @@ function Login() {
   const [lembrar, setLembrar] = useState(false);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<ErroLogin | null>(null);
-  // conta as senhas erradas seguidas pro mesmo e-mail
   const [senhasErradas, setSenhasErradas] = useState(0);
 
   async function handleSubmit(e: FormEvent) {
@@ -74,7 +72,6 @@ function Login() {
       mostrar("Login feito com sucesso!", "sucesso");
       navigate("/ordemServico");
     } catch (err: unknown) {
-      // o back manda um "codigo" dizendo exatamente o que deu errado
       const codigo = isAxiosError(err) ? err.response?.data?.codigo : undefined;
 
       if (codigo === "EMAIL_NAO_CADASTRADO") {
@@ -87,7 +84,6 @@ function Login() {
           tipo: total >= TENTATIVAS_ATE_SUGERIR_RECUPERACAO ? "senhaIncorretaRepetida" : "senhaIncorreta",
         });
       } else {
-        // usuário desativado, api fora do ar, etc.
         const mensagemApi = isAxiosError(err) ? err.response?.data?.message : undefined;
         setErro({
           tipo: "outro",
@@ -105,106 +101,110 @@ function Login() {
   }
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center bg-linear-to-b from-background via-background to-card px-4">
-      
+    <div className="relative flex min-h-screen w-full flex-col items-center bg-linear-to-b from-background via-background to-card px-4">
+
       <div className="absolute top-0 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
-      
+
       <div className="absolute right-6 top-6">
         <ThemeToggle />
       </div>
 
-      <div className="relative w-full max-w-sm">
-        
-        <div className="flex flex-col items-center text-center">
-          <Marca size={176} />
+      <div className="relative flex w-full flex-1 items-center justify-center py-10">
+        <div className="w-full max-w-sm">
 
-          <p className="mt-4 text-sm font-bold uppercase tracking-[0.2em] text-foreground">
-            Sistema Interno
-          </p>
-        </div>
-       
-        <form
-          onSubmit={handleSubmit}
-          className="mt-10 flex flex-col gap-5"
-          noValidate
-        >
-          <FormInput
-            label="E-mail"
-            id="emailUsuario"
-            type="email"
-            name="emailUsuario"
-            icon={<Mail size={18} />}
-            autoComplete="username"
-            placeholder="Digite seu e-mail"
-            value={emailUsuario}
-            onChange={(e) => {
-              setEmailUsuario(e.target.value);
-              // trocou de e-mail, começa a contar de novo
-              setSenhasErradas(0);
-            }}
-          />
+          <div className="flex flex-col items-center text-center">
+            <Marca size={176} />
 
-          <FormInput
-            label="Senha"
-            id="senha"
-            type={mostrarSenha ? "text" : "password"}
-            name="senha"
-            icon={<Lock size={18} />}
-            autoComplete="current-password"
-            placeholder="••••••••"
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-            trailing={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => setMostrarSenha((m) => !m)}
-                aria-label={mostrarSenha ? "Esconder senha" : "Mostrar senha"}
-                title={mostrarSenha ? "Esconder senha" : "Mostrar senha"}
-                className="size-8 rounded-lg text-muted-foreground"
-              >
-                {mostrarSenha ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              </Button>
-            }
-          />
-
-          <label htmlFor="lembrar" className="flex cursor-pointer items-center gap-2.5 select-none">
-            <input
-              id="lembrar"
-              type="checkbox"
-              checked={lembrar}
-              onChange={(e) => setLembrar(e.target.checked)}
-              className="size-4 rounded border-border bg-card accent-primary"
-            />
-            <span className="text-sm text-muted-foreground">Lembrar-me</span>
-          </label>
-
-          <LoginErrorMessage erro={erro} />
-
-          <AuthSubmitButton carregando={carregando} textoCarregando="Entrando...">
-            Entrar
-          </AuthSubmitButton>
-
-          {/* Área de links agrupados e padronizados */}
-          <div className="flex flex-col items-center gap-3 pt-1">
-            <Link
-              to="/recuperarSenha"
-              className="text-center text-sm text-muted-foreground transition-colors hover:text-primary"
-            >
-              Esqueceu sua senha?
-            </Link>
-            
-            <Link
-              to="/cadastro"
-              className="text-center text-sm text-muted-foreground transition-colors hover:text-primary"
-            >
-              Ainda não tem conta? Cadastre-se
-            </Link>
+            <p className="mt-4 text-sm font-bold uppercase tracking-[0.2em] text-foreground">
+              Sistema Interno
+            </p>
           </div>
 
-        </form>
+          <form
+            onSubmit={handleSubmit}
+            className="mt-10 flex flex-col gap-5"
+            noValidate
+          >
+            <FormInput
+              label="E-mail"
+              id="emailUsuario"
+              type="email"
+              name="emailUsuario"
+              icon={<Mail size={18} />}
+              autoComplete="username"
+              placeholder="Digite seu e-mail"
+              value={emailUsuario}
+              onChange={(e) => {
+                setEmailUsuario(e.target.value);
+                setSenhasErradas(0);
+              }}
+            />
+
+            <FormInput
+              label="Senha"
+              id="senha"
+              type={mostrarSenha ? "text" : "password"}
+              name="senha"
+              icon={<Lock size={18} />}
+              autoComplete="current-password"
+              placeholder="••••••••"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              trailing={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setMostrarSenha((m) => !m)}
+                  aria-label={mostrarSenha ? "Esconder senha" : "Mostrar senha"}
+                  title={mostrarSenha ? "Esconder senha" : "Mostrar senha"}
+                  className="size-8 rounded-lg text-muted-foreground"
+                >
+                  {mostrarSenha ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </Button>
+              }
+            />
+
+            <label htmlFor="lembrar" className="flex cursor-pointer items-center gap-2.5 select-none">
+              <input
+                id="lembrar"
+                type="checkbox"
+                checked={lembrar}
+                onChange={(e) => setLembrar(e.target.checked)}
+                className="size-4 rounded border-border bg-card accent-primary"
+              />
+              <span className="text-sm text-muted-foreground">Lembrar-me</span>
+            </label>
+
+            <LoginErrorMessage erro={erro} />
+
+            <AuthSubmitButton carregando={carregando} textoCarregando="Entrando...">
+              Entrar
+            </AuthSubmitButton>
+
+            <div className="flex flex-col items-center gap-3 pt-1">
+              <Link
+                to="/recuperarSenha"
+                className="text-center text-sm text-muted-foreground transition-colors hover:text-primary"
+              >
+                Esqueceu sua senha?
+              </Link>
+
+              <Link
+                to="/cadastro"
+                className="text-center text-sm text-muted-foreground transition-colors hover:text-primary"
+              >
+                Ainda não tem conta? Cadastre-se
+              </Link>
+            </div>
+
+          </form>
+        </div>
       </div>
+
+      <footer className="relative pb-6 text-center text-xs text-muted-foreground">
+        Desenvolvido por Hugo Ferrari, Sofia Cueto e Yasmim Alves Ferreira
+      </footer>
     </div>
   );
 }
