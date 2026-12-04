@@ -1,4 +1,6 @@
+import Secao from "@/components/common/Secao";
 import type { PainelFinanceiro } from "@/services/financeiroService";
+import { atraso } from "@/utils/animacao";
 import { formatarMoeda } from "@/utils/moeda";
 import { porcentagem } from "@/utils/financeiro";
 import { cn } from "@/lib/utils";
@@ -11,11 +13,7 @@ function TopServicos({ servicos }: TopServicosProps) {
   const maior = servicos.itens[0]?.total ?? 0;
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 md:p-6">
-      <div>
-        <h2 className="font-semibold">O que mais fatura</h2>
-        <p className="text-xs text-muted-foreground">serviços e peças das O.S. finalizadas</p>
-      </div>
+    <Secao titulo="O que mais fatura" descricao="serviços e peças das O.S. finalizadas">
 
       {servicos.itens.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">Nenhuma O.S. finalizada no período.</p>
@@ -35,8 +33,11 @@ function TopServicos({ servicos }: TopServicosProps) {
               <div className="flex items-center gap-2">
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                   <div
-                    className={cn("h-full rounded-full", indice === 0 ? "bg-primary" : "bg-muted-foreground/40")}
-                    style={{ width: `${(item.total / maior) * 100}%` }}
+                    className={cn(
+                      "surgir-barra h-full rounded-full",
+                      indice === 0 ? "bg-primary" : "bg-muted-foreground/40",
+                    )}
+                    style={{ width: `${(item.total / maior) * 100}%`, ...atraso(indice, 60) }}
                   />
                 </div>
                 <span className="w-24 shrink-0 text-right text-[11px] text-muted-foreground tabular-nums">
@@ -47,7 +48,7 @@ function TopServicos({ servicos }: TopServicosProps) {
           ))}
         </ul>
       )}
-    </section>
+    </Secao>
   );
 }
 

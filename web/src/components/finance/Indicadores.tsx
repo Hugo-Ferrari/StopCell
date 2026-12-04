@@ -11,7 +11,8 @@ import type { ReactNode } from "react";
 import type { PainelFinanceiro, ResumoFinanceiro } from "@/services/financeiroService";
 import { formatarMoeda } from "@/utils/moeda";
 import { formatarDias, variacaoPercentual } from "@/utils/financeiro";
-import { cn } from "@/lib/utils";
+import CardIndicador from "@/components/common/CardIndicador";
+import { atraso } from "@/utils/animacao";
 import Variacao from "./Variacao";
 
 interface IndicadoresProps {
@@ -120,33 +121,19 @@ function Indicadores({ resumo, anterior, tempoReparo }: IndicadoresProps) {
 
   return (
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-      {itens.map((item) => {
-        const Icone = item.icone;
-        return (
-          <div key={item.rotulo} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4">
-            <div className="flex items-center gap-2.5">
-              <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg", item.corIcone)}>
-                <Icone className="size-[18px]" strokeWidth={2} />
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-medium leading-tight">{item.rotulo}</p>
-                {item.detalhe && <p className="truncate text-[11px] text-muted-foreground">{item.detalhe}</p>}
-              </div>
-            </div>
-
-            <span
-              className={cn(
-                "text-xl font-semibold tracking-tight tabular-nums xl:text-[22px]",
-                item.negativo && "text-destructive",
-              )}
-            >
-              {item.valor}
-            </span>
-
-            <div className="mt-auto">{item.variacao}</div>
-          </div>
-        );
-      })}
+      {itens.map((item, indice) => (
+        <CardIndicador
+          key={item.rotulo}
+          rotulo={item.rotulo}
+          valor={item.valor}
+          detalhe={item.detalhe}
+          icone={item.icone}
+          corIcone={item.corIcone}
+          negativo={item.negativo}
+          rodape={item.variacao}
+          style={atraso(indice)}
+        />
+      ))}
     </div>
   );
 }

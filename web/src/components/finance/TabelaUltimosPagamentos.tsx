@@ -25,7 +25,7 @@ function TabelaUltimosPagamentos({ itens }: TabelaUltimosPagamentosProps) {
   const total = itens.reduce((s, i) => s + i.valorPago, 0);
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 md:p-6">
+    <section className="surgir flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 md:p-6">
       <div>
         <h2 className="font-semibold">Recebimentos</h2>
         <p className="text-sm text-muted-foreground tabular-nums">
