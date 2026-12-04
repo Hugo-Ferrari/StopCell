@@ -36,7 +36,7 @@ function VoltarLink() {
       title="Voltar"
       className={cn(
         buttonVariants({ variant: "ghost", size: "icon" }),
-        "size-9 shrink-0 rounded-xl text-muted-foreground hover:text-foreground lg:size-10",
+        "size-9 shrink-0 rounded-lg text-muted-foreground hover:text-foreground",
       )}
     >
       <ArrowLeft className="size-5" />

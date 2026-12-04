@@ -32,17 +32,17 @@ function UsuarioMenu({ compacto, onNavegar }: UsuarioMenuProps) {
         title={compacto ? `${nome} · ${papel} · Meu perfil` : "Meu perfil"}
         aria-label="Abrir meu perfil"
         className={cn(
-          "flex min-w-0 items-center gap-3 rounded-xl p-1 transition-colors hover:bg-accent",
+          "flex min-w-0 items-center gap-3 rounded-xl p-1.5 transition-colors hover:bg-accent",
           !compacto && "flex-1",
         )}
       >
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-sm font-bold text-primary">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-xs font-semibold text-primary">
           {iniciais(nome)}
         </span>
 
         {!compacto && (
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold text-foreground">{nome}</span>
+            <span className="block truncate text-sm font-medium text-foreground">{nome}</span>
             <span className="block truncate text-xs text-muted-foreground">{papel}</span>
           </span>
         )}
@@ -53,9 +53,9 @@ function UsuarioMenu({ compacto, onNavegar }: UsuarioMenuProps) {
         onClick={() => sairDoSistema("saiu")}
         title="Sair"
         aria-label="Sair do sistema"
-        className="flex size-10 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
       >
-        <LogOut size={18} />
+        <LogOut className="size-4" />
       </button>
     </div>
   );
