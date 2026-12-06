@@ -9,7 +9,7 @@ interface TelaSemDadosProps {
 
 function TelaSemDados({ titulo, descricao, acao }: TelaSemDadosProps) {
   return (
-    <div className="mx-auto mt-10 flex max-w-md flex-col items-center gap-4 rounded-2xl border border-border bg-card p-8 text-center">
+    <div className="surgir mx-auto mt-10 flex max-w-md flex-col items-center gap-4 rounded-2xl border border-border bg-card p-8 text-center">
       <FileWarning className="size-10 text-muted-foreground" />
       <div>
         <h2 className="text-lg font-bold text-foreground">{titulo}</h2>

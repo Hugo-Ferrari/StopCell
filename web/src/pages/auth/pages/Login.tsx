@@ -105,7 +105,7 @@ function Login() {
 
       <div className="absolute top-0 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
 
-      <div className="absolute right-6 top-6">
+      <div className="absolute right-6 top-6 z-10">
         <ThemeToggle />
       </div>
 

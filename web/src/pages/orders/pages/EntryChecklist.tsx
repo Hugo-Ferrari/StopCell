@@ -10,6 +10,7 @@ import ChecklistContadores from "@/components/orders/checklist/ChecklistContador
 import ChecklistItemRow from "@/components/orders/checklist/ChecklistItemRow";
 import { useOrdemServico } from "@/hooks/useOrdemServico";
 import { useChecklistOs } from "@/hooks/useChecklistOs";
+import { atraso } from "@/utils/animacao";
 import { cn } from "@/lib/utils";
 
 function ChecklistEntrada() {
@@ -51,12 +52,14 @@ function ChecklistEntrada() {
   const voltarPara = `/ordemServico/${ordem.numOs}`;
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 animate-in fade-in-0">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4">
       <OsResumoCard ordem={ordem} />
 
-      <ChecklistContadores contagem={checklist.contagem} />
+      <div className="surgir" style={atraso(1)}>
+        <ChecklistContadores contagem={checklist.contagem} />
+      </div>
 
-      <Card className="gap-0 py-0">
+      <Card className="surgir gap-0 py-0" style={atraso(2)}>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-5">
           <div>
             <h2 className="font-semibold">Estado do aparelho na entrada</h2>

@@ -1,7 +1,9 @@
-import { Link } from "react-router-dom";
 import { Smartphone } from "lucide-react";
 import type { GrupoHistorico } from "@/utils/groupHistory";
 import { estiloStatus } from "@/utils/statusOs";
+import { atraso } from "@/utils/animacao";
+import { cn } from "@/lib/utils";
+import LinhaLink from "@/components/common/LinhaLink";
 
 interface DeviceBoxProps {
   aparelhos: GrupoHistorico[];
@@ -9,31 +11,32 @@ interface DeviceBoxProps {
 
 export default function DeviceBox({ aparelhos }: DeviceBoxProps) {
   return (
-    <div className="flex flex-col gap-4">
-      {aparelhos.map(({ chave, ultimaOs, totalServicos }) => {
+    <div className="flex flex-col gap-3">
+      {aparelhos.map(({ chave, ultimaOs, totalServicos }, indice) => {
         const style = estiloStatus(ultimaOs.status);
         return (
-          <Link
+          <LinhaLink
             key={`aparelho-${chave}`}
             to={`/ordemServico/${ultimaOs.numOs}`}
-            className="flex items-center justify-between gap-4 bg-card border border-border rounded-2xl p-4 sm:p-5 md:p-6 hover:border-primary/30 hover:bg-accent transition-colors group"
-          >
-            <div className="flex min-w-0 items-center gap-4 sm:gap-5">
-              <div className="w-12 h-12 rounded-full bg-muted border border-border flex items-center justify-center shrink-0 group-hover:border-primary/50 transition-colors">
-                <Smartphone size={22} className="text-muted-foreground" />
-              </div>
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate text-foreground font-bold text-base md:text-lg leading-none mb-1.5">{ultimaOs.aparelho?.modelo || "Aparelho não informado"}</span>
-                <span className="truncate text-muted-foreground text-xs md:text-sm">
-                  {ultimaOs.cliente?.nmCompleto || "Cliente não informado"} • {totalServicos} {totalServicos === 1 ? "serviço" : "serviços"}
-                </span>
-              </div>
-            </div>
-            <div className={`flex shrink-0 items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-full border text-[10px] sm:text-xs font-bold tracking-wide ${style.bg} ${style.text}`}>
-              <div className={`w-1.5 h-1.5 rounded-full ${style.dot}`}></div>
-              <span className="hidden sm:inline">{style.label}</span>
-            </div>
-          </Link>
+            style={atraso(indice, 30)}
+            icone={<Smartphone className="size-5" />}
+            titulo={ultimaOs.aparelho?.modelo || "Aparelho não informado"}
+            subtitulo={`${ultimaOs.cliente?.nmCompleto || "Cliente não informado"} • ${totalServicos} ${
+              totalServicos === 1 ? "serviço" : "serviços"
+            }`}
+            direita={
+              <span
+                className={cn(
+                  "flex items-center gap-2 rounded-full border px-2.5 py-1.5 text-[10px] font-bold tracking-wide sm:px-3 sm:text-xs",
+                  style.bg,
+                  style.text,
+                )}
+              >
+                <span className={cn("size-1.5 rounded-full", style.dot)} />
+                <span className="hidden sm:inline">{style.label}</span>
+              </span>
+            }
+          />
         );
       })}
     </div>

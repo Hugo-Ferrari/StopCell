@@ -4,6 +4,7 @@ import { ptBR } from "date-fns/locale";
 import type { DateRange } from "react-day-picker";
 
 import Alert from "@/components/common/Alert";
+import CabecalhoPagina from "@/components/common/CabecalhoPagina";
 import { Skeleton } from "@/components/ui/skeleton";
 import DespesasCard from "@/components/finance/DespesasCard";
 import DinheiroParado from "@/components/finance/DinheiroParado";
@@ -66,12 +67,9 @@ function Financial() {
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <header className="mb-2 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <p className="text-sm text-muted-foreground tabular-nums">
-          {intervalo(inicio, fim)} · comparando com {rotuloAnterior}
-        </p>
+      <CabecalhoPagina descricao={`${intervalo(inicio, fim)} · comparando com ${rotuloAnterior}`}>
         <SeletorPeriodo periodo={periodo} atalho={atalho} onAtalho={escolherAtalho} onPersonalizado={escolherDatas} />
-      </header>
+      </CabecalhoPagina>
 
       <Alert mensagem={erro} />
 
