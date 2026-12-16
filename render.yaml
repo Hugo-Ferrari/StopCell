@@ -6,7 +6,9 @@ services:
     region: virginia
     rootDir: api
     buildCommand: npm ci --include=dev && npx prisma generate && npm run build
-    startCommand: npx prisma migrate deploy && npm run start:prod
+    # O Neon free dorme quando fica parado e leva alguns segundos para acordar (P1001 no deploy):
+    # tenta a migration de novo antes de desistir.
+    startCommand: (npx prisma migrate deploy || (sleep 15 && npx prisma migrate deploy) || (sleep 30 && npx prisma migrate deploy)) && npm run start:prod
     healthCheckPath: /health
     autoDeploy: true
     envVars:
