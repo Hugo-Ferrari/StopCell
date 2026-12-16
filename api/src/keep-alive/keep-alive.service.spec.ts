@@ -1,4 +1,4 @@
-import { KeepAliveService } from './keep-alive.service';
+import { dentroDoHorario, horarioAcordado, KeepAliveService } from './keep-alive.service';
 
 describe('KeepAliveService', () => {
   const envOriginal = { ...process.env };
@@ -10,6 +10,8 @@ describe('KeepAliveService', () => {
     fetchMock = jest.fn().mockResolvedValue({ ok: true, status: 200 });
     global.fetch = fetchMock;
     service = new KeepAliveService();
+    // 15h em Brasília: dentro do horário padrão.
+    service.agora = () => new Date('2026-12-16T18:00:00Z');
   });
 
   afterEach(() => {
@@ -43,5 +45,27 @@ describe('KeepAliveService', () => {
     service.onApplicationBootstrap();
     jest.advanceTimersByTime(60 * 60_000);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('fora do horário não se chama, para o Render poder dormir', () => {
+    process.env.RENDER_EXTERNAL_URL = 'https://stopcell-api.onrender.com';
+    service.agora = () => new Date('2026-12-17T00:30:00Z'); // 21h30 em Brasília
+    service.onApplicationBootstrap();
+    jest.advanceTimersByTime(60 * 60_000);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('horário em Brasília, não no fuso do servidor', () => {
+    const h = { inicio: 8, fim: 20 };
+    expect(dentroDoHorario(new Date('2026-12-16T10:59:00Z'), h)).toBe(false); // 7h59
+    expect(dentroDoHorario(new Date('2026-12-16T11:00:00Z'), h)).toBe(true); // 8h
+    expect(dentroDoHorario(new Date('2026-12-16T22:59:00Z'), h)).toBe(true); // 19h59
+    expect(dentroDoHorario(new Date('2026-12-16T23:00:00Z'), h)).toBe(false); // 20h
+  });
+
+  it('padrão das 8h às 20h, ajustável pelo ambiente', () => {
+    expect(horarioAcordado({})).toEqual({ inicio: 8, fim: 20 });
+    expect(horarioAcordado({ KEEP_ALIVE_INICIO: '7', KEEP_ALIVE_FIM: '22' })).toEqual({ inicio: 7, fim: 22 });
+    expect(horarioAcordado({ KEEP_ALIVE_INICIO: 'x', KEEP_ALIVE_FIM: '99' })).toEqual({ inicio: 8, fim: 20 });
   });
 });
