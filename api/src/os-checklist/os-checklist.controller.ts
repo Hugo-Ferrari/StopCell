@@ -11,9 +11,9 @@ import {
   Req,
 } from '@nestjs/common';
 import { OsChecklistService } from './os-checklist.service';
-import { SalvarChecklistOsDto } from '@/type/os-checklist.dto';
-import { Permissao } from '@/common/decorators/permissao.decorator'; // <- novo
-import { PERMISSOES } from '@/common/permissoes/catalogo'; // <- novo
+import { SalvarChecklistOsDto } from '../type/os-checklist.dto';
+import { Permissao } from '../common/decorators/permissao.decorator'; // <- novo
+import { PERMISSOES } from '../common/permissoes/catalogo'; // <- novo
 
 @Controller('os-checklist')
 export class OsChecklistController {

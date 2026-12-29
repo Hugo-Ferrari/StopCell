@@ -1,6 +1,6 @@
 import { ArrayUnique, IsArray, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { PartialType } from '@nestjs/swagger';
-import { TODAS_PERMISSOES } from '@/common/permissoes/catalogo';
+import { TODAS_PERMISSOES } from '../common/permissoes/catalogo';
 
 export class PerfilDto {
   @IsString()

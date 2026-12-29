@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PecaRepository } from './peca.repository';
-import { PecaDto } from '@/type/peca.dto';
+import { PecaDto } from '../type/peca.dto';
 
 @Injectable()
 export class PecaService {

@@ -4,13 +4,14 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, StatusOs } from '@prisma/client';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { OrdemServicoDto } from '@/type/service-order.dto';
+import { waitUntil } from '@vercel/functions';
+import { PrismaService } from '../prisma/prisma.service';
+import { OrdemServicoDto } from '../type/service-order.dto';
 import { OrdemServicoRepository } from './service-order.repository';
 import { OsPdfService } from './os-pdf.service';
 import { gerarHtmlOrdemServico } from './service-order.template';
 import { podeMudarStatus, ROTULO_STATUS } from './status-os';
-import { NotificacaoOsService } from '@/notificacao/notificacao-os.service';
+import { NotificacaoOsService } from '../notificacao/notificacao-os.service';
 
 @Injectable()
 export class OrdemServicoService {
@@ -76,8 +77,9 @@ export class OrdemServicoService {
       status: 'ABERTA',
     });
 
-    // sem await: o e-mail não pode atrasar nem derrubar a abertura da O.S.
-    void this.notificacao.avisarMudancaStatus(os.numOs);
+    // sem await: o e-mail não pode atrasar nem derrubar a abertura da O.S. O waitUntil faz a Vercel
+    // esperar o envio antes de pausar a função (fora dela não muda nada)
+    waitUntil(this.notificacao.avisarMudancaStatus(os.numOs));
 
     return os;
   }
@@ -149,7 +151,7 @@ export class OrdemServicoService {
 
     // só avisa depois que a transação confirmou, senão o cliente poderia receber
     // um status que acabou não sendo salvo
-    void this.notificacao.avisarMudancaStatus(numOs);
+    waitUntil(this.notificacao.avisarMudancaStatus(numOs));
 
     return atualizada;
   }

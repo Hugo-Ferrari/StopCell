@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { AparelhoDto } from '@/type/device.dto';
+import { PrismaService } from '../prisma/prisma.service';
+import { AparelhoDto } from '../type/device.dto';
 
 // o aparelho é identificado por loja + IMEI. o mesmo celular pode estar
 // cadastrado em lojas diferentes, cada uma com os seus dados

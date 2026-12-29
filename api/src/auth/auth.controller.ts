@@ -2,10 +2,10 @@ import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { Public } from '../common/decorators/public.decorator';
 import { AuthService } from './auth.service';
 import { AuthRateLimitGuard } from './auth-rate-limit.guard';
-import { CadastroDto } from '@/type/Cadastro.dto';
-import { LoginDto } from '@/type/Login.dto';
-import { EsqueciSenhaDto } from '@/type/EsqueciSenha.dto';
-import { RedefinirSenhaDto } from '@/type/RedefinirSenha.dto';
+import { CadastroDto } from '../type/Cadastro.dto';
+import { LoginDto } from '../type/Login.dto';
+import { EsqueciSenhaDto } from '../type/EsqueciSenha.dto';
+import { RedefinirSenhaDto } from '../type/RedefinirSenha.dto';
 
 @UseGuards(AuthRateLimitGuard)
 @Controller('auth')

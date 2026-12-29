@@ -1,5 +1,5 @@
 import { IsBoolean, IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { NormalizarEmail } from '@/type/normalizar-email';
+import { NormalizarEmail } from './normalizar-email';
 export class LoginDto{
 
     @NormalizarEmail()

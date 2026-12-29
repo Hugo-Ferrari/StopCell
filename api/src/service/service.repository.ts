@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { ServicoDto } from '@/type/service.dto';
-import { PrismaService } from '@/prisma/prisma.service';
+import { ServicoDto } from '../type/service.dto';
+import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class ServicoRepository {

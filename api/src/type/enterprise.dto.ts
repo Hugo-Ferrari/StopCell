@@ -1,5 +1,5 @@
 import { IsString, IsNotEmpty, MaxLength } from 'class-validator';
-import { IsCnpj } from '@/common/decorators/is-cnpj.decorator';
+import { IsCnpj } from '../common/decorators/is-cnpj.decorator';
 
 export class EmpresaDto {
     @IsCnpj()

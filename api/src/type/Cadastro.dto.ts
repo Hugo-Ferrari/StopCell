@@ -1,5 +1,5 @@
-import { EmpresaDto } from '@/type/enterprise.dto';
-import { UsuarioCadastroDto } from '@/type/user.dto';
+import { EmpresaDto } from './enterprise.dto';
+import { UsuarioCadastroDto } from './user.dto';
 import { Type } from 'class-transformer';
 import { ValidateNested } from 'class-validator';
 

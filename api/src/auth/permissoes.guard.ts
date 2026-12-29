@@ -6,10 +6,10 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { PrismaService } from '@/prisma/prisma.service';
-import { IS_PUBLIC_KEY } from '@/common/decorators/public.decorator';
-import { PERMISSAO_KEY, SOMENTE_DONO_KEY } from '@/common/decorators/permissao.decorator';
-import { NIVEL_DONO, TODAS_PERMISSOES } from '@/common/permissoes/catalogo';
+import { PrismaService } from '../prisma/prisma.service';
+import { IS_PUBLIC_KEY } from '../common/decorators/public.decorator';
+import { PERMISSAO_KEY, SOMENTE_DONO_KEY } from '../common/decorators/permissao.decorator';
+import { NIVEL_DONO, TODAS_PERMISSOES } from '../common/permissoes/catalogo';
 
 function tokenAnteriorATrocaDeSenha(emitidoEm: unknown, senhaAlteradaEm: Date | null) {
   if (!senhaAlteradaEm) return false;

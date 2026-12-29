@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, Req } from '@nestjs/common';
 import { AparelhoService } from './device.service';
-import { AparelhoDto } from '@/type/device.dto';
-import { Permissao } from '@/common/decorators/permissao.decorator';
-import { PERMISSOES } from '@/common/permissoes/catalogo';
+import { AparelhoDto } from '../type/device.dto';
+import { Permissao } from '../common/decorators/permissao.decorator';
+import { PERMISSOES } from '../common/permissoes/catalogo';
 
 @Controller('aparelho')
 export class AparelhoController {

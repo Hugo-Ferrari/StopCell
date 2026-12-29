@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { AparelhoRepository } from './device.repository';
-import { AparelhoDto } from '@/type/device.dto';
+import { AparelhoDto } from '../type/device.dto';
 
 // código do Prisma pra chave duplicada
 const CHAVE_DUPLICADA = 'P2002';

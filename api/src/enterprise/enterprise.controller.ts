@@ -1,8 +1,8 @@
 import { EmpresaService } from './enterprise.service';
 import { Body, Controller, Get, Patch, Req } from '@nestjs/common';
-import { UpdateEmpresaDTO } from '@/type/enterprise.dto';
-import { Permissao } from '@/common/decorators/permissao.decorator'; // <- novo
-import { PERMISSOES } from '@/common/permissoes/catalogo'; // <- novo
+import { UpdateEmpresaDTO } from '../type/enterprise.dto';
+import { Permissao } from '../common/decorators/permissao.decorator'; // <- novo
+import { PERMISSOES } from '../common/permissoes/catalogo'; // <- novo
 
 @Controller('empresa')
 export class EmpresaController {

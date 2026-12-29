@@ -5,6 +5,7 @@ export default defineConfig({
   schema: "src/prisma/schema.prisma",
 
   datasource: {
-    url: env("DATABASE_URL"),
+    // as migrations precisam da conexão direta do Neon; a API usa a do pooler (DATABASE_URL)
+    url: process.env.DIRECT_URL || env("DATABASE_URL"),
   },
 });

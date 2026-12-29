@@ -12,9 +12,9 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { UsuarioRepository } from '../user/user.repository';
 import { MailService } from '../mail/mail.service';
-import { CadastroDto } from '@/type/Cadastro.dto';
-import { LoginDto } from '@/type/Login.dto';
-import { RedefinirSenhaDto } from '@/type/RedefinirSenha.dto';
+import { CadastroDto } from '../type/Cadastro.dto';
+import { LoginDto } from '../type/Login.dto';
+import { RedefinirSenhaDto } from '../type/RedefinirSenha.dto';
 
 const CODIGO_VALIDADE_MIN = 15;
 const INTERVALO_REENVIO_SEG = 60;

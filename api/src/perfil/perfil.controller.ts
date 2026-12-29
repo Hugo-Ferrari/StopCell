@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Req } from '@nestjs/common';
 import { PerfilService } from './perfil.service';
-import { AtualizarPerfilDto, PerfilDto } from '@/type/perfil.dto';
-import { SomenteDono } from '@/common/decorators/permissao.decorator';
+import { AtualizarPerfilDto, PerfilDto } from '../type/perfil.dto';
+import { SomenteDono } from '../common/decorators/permissao.decorator';
 
 @Controller('perfis')
 export class PerfilController {

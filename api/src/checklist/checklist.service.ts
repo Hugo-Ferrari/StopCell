@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ChecklistRepository } from './checklist.repository';
-import { ChecklistDto } from '@/type/checklist.dto';
+import { ChecklistDto } from '../type/checklist.dto';
 
 @Injectable()
 export class ChecklistService {

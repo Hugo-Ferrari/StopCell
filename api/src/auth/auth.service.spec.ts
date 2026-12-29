@@ -7,7 +7,7 @@ describe('AuthService - recuperação de senha', () => {
 
   let prisma: any;
   let usuarioRepository: { findByEmail: jest.Mock };
-  let mail: { enviarCodigoRecuperacao: jest.Mock };
+  let mail: { estaConfigurado: jest.Mock; enviarCodigoRecuperacao: jest.Mock };
   let service: AuthService;
 
   beforeEach(() => {
@@ -22,7 +22,10 @@ describe('AuthService - recuperação de senha', () => {
       $transaction: jest.fn().mockResolvedValue([]),
     };
     usuarioRepository = { findByEmail: jest.fn() };
-    mail = { enviarCodigoRecuperacao: jest.fn().mockResolvedValue(undefined) };
+    mail = {
+      estaConfigurado: jest.fn().mockReturnValue(true),
+      enviarCodigoRecuperacao: jest.fn().mockResolvedValue(undefined),
+    };
     service = new AuthService(prisma, usuarioRepository as any, {} as any, mail as any);
   });
 

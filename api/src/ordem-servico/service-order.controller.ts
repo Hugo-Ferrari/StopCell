@@ -12,9 +12,9 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { OrdemServicoService } from './service-order.service';
-import { AtualizarStatusOsDto, OrdemServicoDto } from '@/type/service-order.dto';
-import { Permissao } from '@/common/decorators/permissao.decorator';
-import { PERMISSOES } from '@/common/permissoes/catalogo';
+import { AtualizarStatusOsDto, OrdemServicoDto } from '../type/service-order.dto';
+import { Permissao } from '../common/decorators/permissao.decorator';
+import { PERMISSOES } from '../common/permissoes/catalogo';
 
 @Controller('ordemServico')
 export class OrdemServicoController {

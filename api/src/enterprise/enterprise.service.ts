@@ -1,7 +1,7 @@
 // empresa/empresa.service.ts
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EmpresaRepository } from './enterprise.repository';
-import { UpdateEmpresaDTO } from '@/type/enterprise.dto';
+import { UpdateEmpresaDTO } from '../type/enterprise.dto';
 
 @Injectable()
 export class EmpresaService {

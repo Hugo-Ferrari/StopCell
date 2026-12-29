@@ -6,8 +6,8 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PagamentoRepository } from './payment.repository';
-import { PagamentoDto } from '@/type/payment.dto';
-import { estaEncerrada } from '@/ordem-servico/status-os';
+import { PagamentoDto } from '../type/payment.dto';
+import { estaEncerrada } from '../ordem-servico/status-os';
 
 @Injectable()
 export class PagamentoService {

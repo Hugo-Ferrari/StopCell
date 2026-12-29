@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { ItemChecklistOsDto } from '@/type/os-checklist.dto';
+import { PrismaService } from '../prisma/prisma.service';
+import { ItemChecklistOsDto } from '../type/os-checklist.dto';
 
 @Injectable()
 export class OsChecklistRepository {

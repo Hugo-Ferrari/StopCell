@@ -1,8 +1,8 @@
 import { Controller, Post, Body, Put, Param, ParseIntPipe, Req } from '@nestjs/common';
 import { ServicoService } from './service.service';
-import { ServicoDto } from '@/type/service.dto';
-import { Permissao } from '@/common/decorators/permissao.decorator';
-import { PERMISSOES } from '@/common/permissoes/catalogo';
+import { ServicoDto } from '../type/service.dto';
+import { Permissao } from '../common/decorators/permissao.decorator';
+import { PERMISSOES } from '../common/permissoes/catalogo';
 
 @Controller('servico')
 export class ServicoController {

@@ -1,8 +1,8 @@
 import { Body, Controller, Param, ParseIntPipe, Post, Put, Req } from '@nestjs/common';
 import { CategoriaService } from './category.service';
-import { categoriaDto } from '@/type/category.dto';
-import { Permissao } from '@/common/decorators/permissao.decorator';
-import { PERMISSOES } from '@/common/permissoes/catalogo';
+import { categoriaDto } from '../type/category.dto';
+import { Permissao } from '../common/decorators/permissao.decorator';
+import { PERMISSOES } from '../common/permissoes/catalogo';
 
 @Controller('categoria')
 export class CategoriaController {

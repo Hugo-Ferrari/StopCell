@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Post, Put, Req } from '@nestjs/common';
 import { MarcaService } from './mark.service';
-import { MarcaDto } from '@/type/mark.dto';
-import { Permissao } from '@/common/decorators/permissao.decorator';
-import { PERMISSOES } from '@/common/permissoes/catalogo';
+import { MarcaDto } from '../type/mark.dto';
+import { Permissao } from '../common/decorators/permissao.decorator';
+import { PERMISSOES } from '../common/permissoes/catalogo';
 
 @Controller('marca')
 export class MarcaController {

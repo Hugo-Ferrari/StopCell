@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { ItemOsDto } from '@/type/itemOs.dto';
+import { PrismaService } from '../prisma/prisma.service';
+import { ItemOsDto } from '../type/itemOs.dto';
 import { subtotal } from './regras-item-os';
 
 type Transacao = Prisma.TransactionClient;

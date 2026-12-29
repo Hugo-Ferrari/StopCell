@@ -347,3 +347,12 @@ model Despesa {
 
   @@map("despesa")
 }
+
+model LimiteTentativa {
+  chave    String   @id @db.Char(64)
+  contagem Int
+  expiraEm DateTime @map("expira_em") @db.Timestamptz(3)
+
+  @@index([expiraEm])
+  @@map("limite_tentativa")
+}

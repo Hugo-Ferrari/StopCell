@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PerfilRepository } from './perfil.repository';
-import { AtualizarPerfilDto, PerfilDto } from '@/type/perfil.dto';
-import { CATALOGO_PERMISSOES, normalizarPermissoes } from '@/common/permissoes/catalogo';
+import { AtualizarPerfilDto, PerfilDto } from '../type/perfil.dto';
+import { CATALOGO_PERMISSOES, normalizarPermissoes } from '../common/permissoes/catalogo';
 
 @Injectable()
 export class PerfilService {
