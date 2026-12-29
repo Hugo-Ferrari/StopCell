@@ -1,6 +1,6 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { Injectable } from '@nestjs/common';
-import { PecaDto } from '@/type/peca.dto';
+import { PecaDto } from '../type/peca.dto';
 
 @Injectable()
 export class PecaRepository {

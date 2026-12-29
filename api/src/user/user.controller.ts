@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Req } from '@nestjs/common';
 import { UsuarioService } from './user.service';
-import { SomenteDono } from '@/common/decorators/permissao.decorator';
-import { AtualizarFuncionarioDto, FuncionarioDto } from '@/type/funcionario.dto';
+import { SomenteDono } from '../common/decorators/permissao.decorator';
+import { AtualizarFuncionarioDto, FuncionarioDto } from '../type/funcionario.dto';
 
 @Controller('usuario')
 export class UsuarioController {

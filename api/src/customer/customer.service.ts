@@ -1,6 +1,6 @@
 // clientes/clientes.service.ts
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { CreateClienteDto } from '@/type/create-customer.dto';
+import { CreateClienteDto } from '../type/create-customer.dto';
 import { ClientesRepository } from './customer.repository';
 
 @Injectable()

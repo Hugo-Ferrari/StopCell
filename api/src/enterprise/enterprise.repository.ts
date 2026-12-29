@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { UpdateEmpresaDTO } from '@/type/enterprise.dto';
+import { PrismaService } from '../prisma/prisma.service';
+import { UpdateEmpresaDTO } from '../type/enterprise.dto';
 
 @Injectable()
 export class EmpresaRepository {

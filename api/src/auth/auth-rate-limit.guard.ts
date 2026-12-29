@@ -5,15 +5,11 @@ import {
   HttpStatus,
   Injectable,
 } from '@nestjs/common';
+import { LimiteTentativaStore } from './limite-tentativa.store';
 
 interface RateLimitConfig {
   maxAttempts: number;
   windowMs: number;
-}
-
-interface RateLimitEntry {
-  count: number;
-  resetAt: number;
 }
 
 const DEFAULT_RATE_LIMIT: RateLimitConfig = {
@@ -36,20 +32,16 @@ const EMAIL_RATE_LIMITS: Record<string, RateLimitConfig> = {
 
 const EMAIL_FIELDS = ['emailUsuario', 'email'];
 
-const MAX_STORE_SIZE = 10_000;
-
 @Injectable()
 export class AuthRateLimitGuard implements CanActivate {
-  private readonly store = new Map<string, RateLimitEntry>();
+  constructor(private readonly store: LimiteTentativaStore) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const http = context.switchToHttp();
     const request = http.getRequest();
     const response = http.getResponse();
 
     const handlerName = context.getHandler().name;
-    const now = Date.now();
-    this.cleanupExpiredIfNeeded(now);
 
     const limits: { key: string; config: RateLimitConfig }[] = [
       {
@@ -64,18 +56,12 @@ export class AuthRateLimitGuard implements CanActivate {
       limits.push({ key: `${handlerName}:email:${email}`, config: emailConfig });
     }
 
-    const blockedUntil = limits
-      .map(({ key, config }) => {
-        const entry = this.store.get(key);
-        return entry && entry.resetAt > now && entry.count >= config.maxAttempts
-          ? entry.resetAt
-          : 0;
-      })
-      .reduce((max, resetAt) => Math.max(max, resetAt), 0);
+    // o IP vem primeiro: quem já está bloqueado por IP não gasta as tentativas do e-mail de outra pessoa
+    for (const { key, config } of limits) {
+      const { contagem, segundosRestantes } = await this.store.registrar(key, config.windowMs);
+      if (contagem <= config.maxAttempts) continue;
 
-    if (blockedUntil > 0) {
-      const retryAfterSeconds = Math.max(1, Math.ceil((blockedUntil - now) / 1000));
-      response?.setHeader?.('Retry-After', String(retryAfterSeconds));
+      response?.setHeader?.('Retry-After', String(segundosRestantes));
 
       throw new HttpException(
         {
@@ -84,15 +70,6 @@ export class AuthRateLimitGuard implements CanActivate {
         },
         HttpStatus.TOO_MANY_REQUESTS,
       );
-    }
-
-    for (const { key, config } of limits) {
-      const entry = this.store.get(key);
-      if (!entry || entry.resetAt <= now) {
-        this.store.set(key, { count: 1, resetAt: now + config.windowMs });
-      } else {
-        entry.count += 1;
-      }
     }
 
     return true;
@@ -113,15 +90,5 @@ export class AuthRateLimitGuard implements CanActivate {
       }
     }
     return null;
-  }
-
-  private cleanupExpiredIfNeeded(now: number): void {
-    if (this.store.size < MAX_STORE_SIZE) return;
-
-    for (const [key, entry] of this.store.entries()) {
-      if (entry.resetAt <= now) {
-        this.store.delete(key);
-      }
-    }
   }
 }

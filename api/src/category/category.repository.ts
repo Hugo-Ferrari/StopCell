@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 // o que a loja enxerga: as categorias padrão (sem loja) e as que ela mesma criou
 function daLojaOuPadrao(cnpjEmpresa: string): Prisma.CategoriaWhereInput {

@@ -3,9 +3,10 @@ import { AuthController } from './auth.controller';
 import { Module } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthRateLimitGuard } from './auth-rate-limit.guard';
-import { EmpresaRepository } from '@/enterprise/enterprise.repository';
-import { UsuarioRepository } from '@/user/user.repository';
-import { MailModule } from '@/mail/mail.module';
+import { LimiteTentativaStore } from './limite-tentativa.store';
+import { EmpresaRepository } from '../enterprise/enterprise.repository';
+import { UsuarioRepository } from '../user/user.repository';
+import { MailModule } from '../mail/mail.module';
 
 
 @Module({
@@ -22,6 +23,7 @@ import { MailModule } from '@/mail/mail.module';
   providers: [
     AuthService,
     AuthRateLimitGuard,
+    LimiteTentativaStore,
     EmpresaRepository,
     UsuarioRepository,
   ],

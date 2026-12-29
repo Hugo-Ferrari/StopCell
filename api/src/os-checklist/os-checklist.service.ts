@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { OsChecklistRepository } from './os-checklist.repository';
-import { SalvarChecklistOsDto } from '@/type/os-checklist.dto';
+import { SalvarChecklistOsDto } from '../type/os-checklist.dto';
 
 @Injectable()
 export class OsChecklistService {

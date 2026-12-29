@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { categoriaRepository } from './category.repository';
-import { categoriaDto } from '@/type/category.dto';
+import { categoriaDto } from '../type/category.dto';
 
 @Injectable()
 export class CategoriaService {

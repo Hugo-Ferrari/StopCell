@@ -1,7 +1,7 @@
 // clientes/clientes.repository.ts
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { CreateClienteDto } from '@/type/create-customer.dto';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateClienteDto } from '../type/create-customer.dto';
 
 @Injectable()
 export class ClientesRepository {

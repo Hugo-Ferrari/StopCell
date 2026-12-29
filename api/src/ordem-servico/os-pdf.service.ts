@@ -4,28 +4,42 @@ import {
   Logger,
   OnModuleDestroy,
 } from '@nestjs/common';
-import * as puppeteer from 'puppeteer';
+import type { Browser, Page } from 'puppeteer-core';
 
-// o pacote puppeteer não reexporta mais os tipos Browser e Page
-type Navegador = Awaited<ReturnType<typeof puppeteer.launch>>;
-type Pagina = Awaited<ReturnType<Navegador['newPage']>>;
+// na Vercel o Chrome completo não cabe na função: lá usa um Chromium compacto.
+// na sua máquina e no Render continua o Chrome baixado pelo puppeteer
+async function abrirNavegador(): Promise<Browser> {
+  if (process.env.VERCEL) {
+    const [{ default: chromium }, { default: puppeteer }] = await Promise.all([
+      import('@sparticuz/chromium'),
+      import('puppeteer-core'),
+    ]);
+    return puppeteer.launch({
+      args: await puppeteer.defaultArgs({ args: chromium.args, headless: 'shell' }),
+      executablePath: await chromium.executablePath(),
+      headless: 'shell',
+    });
+  }
+
+  const { default: puppeteer } = await import('puppeteer');
+  return puppeteer.launch({
+    args:
+      process.platform === 'linux'
+        ? ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+        : [],
+  });
+}
 
 // abrir um Chrome a cada impressão levava uns 2 segundos. aqui ele abre na
 // primeira impressão e fica aberto, cada PDF só abre e fecha uma aba
 @Injectable()
 export class OsPdfService implements OnModuleDestroy {
   private readonly logger = new Logger(OsPdfService.name);
-  private navegador?: Promise<Navegador>;
+  private navegador?: Promise<Browser>;
 
   private obterNavegador() {
     if (!this.navegador) {
-      this.navegador = puppeteer
-        .launch({
-          args:
-            process.platform === 'linux'
-              ? ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
-              : [],
-        })
+      this.navegador = abrirNavegador()
         .then((navegador) => {
           // se o Chrome cair, a próxima impressão abre outro
           navegador.on('disconnected', () => (this.navegador = undefined));
@@ -41,7 +55,7 @@ export class OsPdfService implements OnModuleDestroy {
   }
 
   async gerar(html: string): Promise<Buffer> {
-    let pagina: Pagina | undefined;
+    let pagina: Page | undefined;
 
     try {
       const navegador = await this.obterNavegador();

@@ -9,7 +9,7 @@ import {
   PeriodoQueryDto,
   SerieQueryDto,
   UltimosPagamentosQueryDto,
-} from '@/type/financeiro.dto';
+} from '../type/financeiro.dto';
 import {
   FORMAS_PAGAMENTO,
   FinanceiroRepository,

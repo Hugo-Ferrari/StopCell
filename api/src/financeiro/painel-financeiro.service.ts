@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { Prisma, StatusOs, TipoItemOs } from '@prisma/client';
-import { PeriodoQueryDto } from '@/type/financeiro.dto';
+import { PeriodoQueryDto } from '../type/financeiro.dto';
 import { FinanceiroRepository } from './financeiro.repository';
 import {
   PainelFinanceiroRepository,

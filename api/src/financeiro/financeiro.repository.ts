@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { FormaPagamento } from '@prisma/client';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 
 const osFinalizadaDaEmpresa = (cnpjEmpresa: string) => ({
   cnpjEmpresa,

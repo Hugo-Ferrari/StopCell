@@ -8,9 +8,9 @@ import {
   ParseIntPipe,
 } from '@nestjs/common';
 import { PagamentoService } from './payment.service';
-import { PagamentoDto } from '@/type/payment.dto';
-import { Permissao } from '@/common/decorators/permissao.decorator'; // <- novo
-import { PERMISSOES } from '@/common/permissoes/catalogo'; // <- novo
+import { PagamentoDto } from '../type/payment.dto';
+import { Permissao } from '../common/decorators/permissao.decorator'; // <- novo
+import { PERMISSOES } from '../common/permissoes/catalogo'; // <- novo
 
 @Controller('pagamento')
 export class PagamentoController {

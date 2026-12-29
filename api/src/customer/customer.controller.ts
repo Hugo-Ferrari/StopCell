@@ -9,10 +9,10 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ClientesService } from './customer.service';
-import { CreateClienteDto } from '@/type/create-customer.dto';
-import { JwtAuthGuard } from 'src/auth/jwt.guards';
-import { Permissao } from '@/common/decorators/permissao.decorator'; // <- novo
-import { PERMISSOES } from '@/common/permissoes/catalogo'; // <- novo
+import { CreateClienteDto } from '../type/create-customer.dto';
+import { JwtAuthGuard } from '../auth/jwt.guards';
+import { Permissao } from '../common/decorators/permissao.decorator'; // <- novo
+import { PERMISSOES } from '../common/permissoes/catalogo'; // <- novo
 
 @Controller('clientes')
 export class ClientesController {

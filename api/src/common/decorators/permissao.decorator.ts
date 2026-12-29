@@ -1,5 +1,5 @@
 import { SetMetadata } from '@nestjs/common';
-import type { Permissao as ChavePermissao } from '@/common/permissoes/catalogo';
+import type { Permissao as ChavePermissao } from '../permissoes/catalogo';
 
 export const PERMISSAO_KEY = 'permissoes';
 export const SOMENTE_DONO_KEY = 'somenteDono';

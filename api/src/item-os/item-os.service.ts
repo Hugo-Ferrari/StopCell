@@ -5,8 +5,8 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { ItemOsRepository } from './item-os.repository';
-import { ItemOsDto } from '@/type/itemOs.dto';
-import { estaEncerrada } from '@/ordem-servico/status-os';
+import { ItemOsDto } from '../type/itemOs.dto';
+import { estaEncerrada } from '../ordem-servico/status-os';
 import { remocaoDeixaPagoMaiorQueTotal, subtotal } from './regras-item-os';
 
 @Injectable()

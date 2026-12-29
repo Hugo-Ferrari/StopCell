@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Param, ParseIntPipe, Post, Put, Req } from '@nestjs/common';
 import { PecaService } from './peca.service';
-import { PecaDto } from '@/type/peca.dto';
-import { Permissao } from '@/common/decorators/permissao.decorator';
-import { PERMISSOES } from '@/common/permissoes/catalogo';
+import { PecaDto } from '../type/peca.dto';
+import { Permissao } from '../common/decorators/permissao.decorator';
+import { PERMISSOES } from '../common/permissoes/catalogo';
 
 // a tela de O.S. não usa mais essas rotas (o item guarda a própria descrição).
 // ficaram aqui por causa das peças antigas que já estão no banco

@@ -1,8 +1,8 @@
 import { Controller, Post, Put, Body, Param, ParseIntPipe, Req } from '@nestjs/common';
 import { ChecklistService } from './checklist.service';
-import { ChecklistDto } from '@/type/checklist.dto';
-import { Permissao } from '@/common/decorators/permissao.decorator'; // <- novo
-import { PERMISSOES } from '@/common/permissoes/catalogo'; // <- novo
+import { ChecklistDto } from '../type/checklist.dto';
+import { Permissao } from '../common/decorators/permissao.decorator'; // <- novo
+import { PERMISSOES } from '../common/permissoes/catalogo'; // <- novo
 
 @Controller('checklist')
 export class ChecklistController {

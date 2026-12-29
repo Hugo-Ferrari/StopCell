@@ -9,14 +9,14 @@ import {
   Query,
   Req,
 } from '@nestjs/common';
-import { Permissao } from '@/common/decorators/permissao.decorator';
-import { PERMISSOES } from '@/common/permissoes/catalogo';
+import { Permissao } from '../common/decorators/permissao.decorator';
+import { PERMISSOES } from '../common/permissoes/catalogo';
 import {
   CriarDespesaDto,
   PeriodoQueryDto,
   SerieQueryDto,
   UltimosPagamentosQueryDto,
-} from '@/type/financeiro.dto';
+} from '../type/financeiro.dto';
 import { FinanceiroService } from './financeiro.service';
 import { PainelFinanceiroService } from './painel-financeiro.service';
 

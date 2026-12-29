@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { MarcaRepository } from './mark.repository';
-import { MarcaDto } from '@/type/mark.dto';
+import { MarcaDto } from '../type/mark.dto';
 
 @Injectable()
 export class MarcaService {

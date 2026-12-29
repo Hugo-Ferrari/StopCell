@@ -6,9 +6,9 @@ import {
 } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { UsuarioRepository } from './user.repository';
-import { PerfilRepository } from '@/perfil/perfil.repository';
-import { AtualizarFuncionarioDto, FuncionarioDto } from '@/type/funcionario.dto';
-import { NIVEL_DONO, NIVEL_FUNCIONARIO, TODAS_PERMISSOES } from '@/common/permissoes/catalogo';
+import { PerfilRepository } from '../perfil/perfil.repository';
+import { AtualizarFuncionarioDto, FuncionarioDto } from '../type/funcionario.dto';
+import { NIVEL_DONO, NIVEL_FUNCIONARIO, TODAS_PERMISSOES } from '../common/permissoes/catalogo';
 
 @Injectable()
 export class UsuarioService {
