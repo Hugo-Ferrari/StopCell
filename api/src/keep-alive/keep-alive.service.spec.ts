@@ -63,9 +63,9 @@ describe('KeepAliveService', () => {
     expect(dentroDoHorario(new Date('2026-12-16T23:00:00Z'), h)).toBe(false); // 20h
   });
 
-  it('padrão das 8h às 20h, ajustável pelo ambiente', () => {
-    expect(horarioAcordado({})).toEqual({ inicio: 8, fim: 20 });
+  it('padrão das 8h às 18h, ajustável pelo ambiente', () => {
+    expect(horarioAcordado({})).toEqual({ inicio: 8, fim: 18 });
     expect(horarioAcordado({ KEEP_ALIVE_INICIO: '7', KEEP_ALIVE_FIM: '22' })).toEqual({ inicio: 7, fim: 22 });
-    expect(horarioAcordado({ KEEP_ALIVE_INICIO: 'x', KEEP_ALIVE_FIM: '99' })).toEqual({ inicio: 8, fim: 20 });
+    expect(horarioAcordado({ KEEP_ALIVE_INICIO: 'x', KEEP_ALIVE_FIM: '99' })).toEqual({ inicio: 8, fim: 18 });
   });
 });

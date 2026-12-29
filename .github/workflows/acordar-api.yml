@@ -1,5 +1,5 @@
 # O plano gratuito do Render desliga a API após 15 minutos sem acesso e ela dorme
-# das 20h às 8h (o keep-alive da própria API só roda nesse horário, para economizar
+# das 18h às 8h (o keep-alive da própria API só roda nesse horário, para economizar
 # as horas grátis da conta). Um serviço dormindo não se acorda sozinho: este workflow
 # a religa às 8h (Brasília); dali em diante o keep-alive da API a mantém ligada.
 # O cron do GitHub é em UTC: 11 UTC = 8h em Brasília (sem horário de verão).
