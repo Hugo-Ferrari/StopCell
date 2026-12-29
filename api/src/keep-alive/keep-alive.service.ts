@@ -12,9 +12,9 @@ function hora(valor: string | undefined, padrao: number): number {
   return valor !== undefined && valor !== '' && Number.isInteger(n) && n >= 0 && n <= 24 ? n : padrao;
 }
 
-/** Padrão: das 8h às 20h. Ajuste com KEEP_ALIVE_INICIO e KEEP_ALIVE_FIM (horas cheias, 0 a 24). */
+/** Padrão: das 8h às 18h. Ajuste com KEEP_ALIVE_INICIO e KEEP_ALIVE_FIM (horas cheias, 0 a 24). */
 export function horarioAcordado(env: NodeJS.ProcessEnv = process.env): HorarioAcordado {
-  return { inicio: hora(env.KEEP_ALIVE_INICIO, 8), fim: hora(env.KEEP_ALIVE_FIM, 20) };
+  return { inicio: hora(env.KEEP_ALIVE_INICIO, 8), fim: hora(env.KEEP_ALIVE_FIM, 18) };
 }
 
 /** Hora cheia em Brasília (0 a 23), independente do fuso do servidor (o Render usa UTC). */
@@ -30,7 +30,7 @@ export function dentroDoHorario(agora: Date, { inicio, fim }: HorarioAcordado): 
 }
 
 /**
- * Render gratuito: chama o próprio /health a cada 10 min, só no horário de uso (padrão 8h às 20h,
+ * Render gratuito: chama o próprio /health a cada 10 min, só no horário de uso (padrão 8h às 18h,
  * horário de Brasília). Fora dele não se chama e o Render desliga ~15 min depois do último acesso:
  * as horas grátis (750/mês) são da conta inteira, e ficar ligado 24 h gastava quase todas.
  * Quem religa de manhã é o workflow .github/workflows/acordar-api.yml (dormindo, ele não se acorda).
