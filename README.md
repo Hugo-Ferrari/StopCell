@@ -141,7 +141,6 @@ Abra `http://localhost:5173/cadastro` e cadastre uma loja. O usuário criado é 
 | `BREVO_API_KEY` | Para e-mail | Chave da API do Brevo. O passo a passo está no `.env.example` da raiz |
 | `MAIL_FROM_EMAIL` | Para e-mail | Remetente, precisa estar verificado no Brevo |
 | `MAIL_FROM_NAME` | Não | Nome exibido no remetente. Padrão `StopCell` |
-| `KEEP_ALIVE` | Não | No Render a API se chama em `/health` a cada 10 min pra não dormir. `false` desliga |
 
 Sem as variáveis de e-mail a API funciona, mas a recuperação de senha e os avisos de status da O.S. não são enviados.
 
@@ -302,6 +301,6 @@ Detalhes de cada rota (corpo, respostas) estão no Swagger.
 
 ## Deploy
 
-- **API no Render (plano free):** configurada pelo `render.yaml` da raiz (Blueprint). Build com `prisma generate`, migrations aplicadas no start (`prisma migrate deploy`), health check em `/health` e Chrome do Puppeteer salvo dentro do projeto (`PUPPETEER_CACHE_DIR`). No painel, preencha `DATABASE_URL`, `CORS_ORIGIN`, `BREVO_API_KEY` e `MAIL_FROM_EMAIL`.
+- **API na Vercel:** Root Directory `api`; o resto vem do `api/vercel.json`. As migrations são aplicadas no build de produção (`npm run build:vercel`). No painel, preencha `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `BREVO_API_KEY` e `MAIL_FROM_EMAIL`.
 - **Web na Vercel:** Root Directory `web`, preset Vite e variável `VITE_API_URL` com o endereço da API. O `web/vercel.json` manda todas as rotas pro `index.html`, pra o F5 em páginas internas não dar 404.
 - Depois de publicar o front, coloque o endereço dele no `CORS_ORIGIN` da API.

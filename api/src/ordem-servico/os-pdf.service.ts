@@ -7,7 +7,7 @@ import {
 import type { Browser, Page } from 'puppeteer-core';
 
 // na Vercel o Chrome completo não cabe na função: lá usa um Chromium compacto.
-// na sua máquina e no Render continua o Chrome baixado pelo puppeteer
+// na sua máquina continua o Chrome baixado pelo puppeteer
 async function abrirNavegador(): Promise<Browser> {
   if (process.env.VERCEL) {
     const [{ default: chromium }, { default: puppeteer }] = await Promise.all([
